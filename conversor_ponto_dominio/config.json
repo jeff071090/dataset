@@ -18,7 +18,9 @@
     "Faltas Parciais": "8069",
     "Falta Parcial": "8069",
     "Saída Antecipada": "8069",
-    "Saidas Antecipadas": "8069"
+    "Saidas Antecipadas": "8069",
+    "HORA EXTRA 100% (noturno)": "0238",
+    "Falta não justificada": "0040"
   },
   "ignorar": [
     "Horas Previstas",
@@ -38,7 +40,11 @@
     "FOLGA (dias)",
     "Feriado Dia de Nossa Senhora Aparecida (dias)",
     "Férias",
-    "INTEGRACAO"
+    "INTEGRACAO",
+    "Finados (dias)",
+    "Proclamação da República (dias)",
+    "Dia Nacional de Zumbi e da Consciência Negra (dias)",
+    "Falta não justificada (dias)"
   ],
   "empregados": {
     "_comentario": "matricula do cartao de ponto -> codigo do empregado no Dominio",

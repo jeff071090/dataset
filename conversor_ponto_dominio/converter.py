@@ -12,14 +12,34 @@ Layout de cada linha (43 posicoes):
 
 Uso:
   python3 converter.py cartao1.pdf [cartao2.pdf ...] -o saida.txt [-c config.json]
+
+PDFs sem texto (ex.: gerados por "Microsoft Print to PDF") sao lidos por OCR
+(requer pdftoppm e tesseract com idioma "por").
 """
-import argparse, json, re, subprocess, sys
+import argparse, json, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+HORA = r"-?\d+:\d{2}"
 
 
 def texto_pdf(caminho):
-    return subprocess.run(["pdftotext", "-layout", str(caminho), "-"],
-                          capture_output=True, text=True, check=True).stdout
+    texto = subprocess.run(["pdftotext", "-layout", str(caminho), "-"],
+                           capture_output=True, text=True, check=True).stdout
+    if "Totais de horas" in texto:
+        return texto
+    # sem camada de texto -> OCR
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp) / "pg"
+        subprocess.run(["pdftoppm", "-r", "300", "-png", str(caminho), str(base)],
+                       capture_output=True, check=True)
+        partes = []
+        for png in sorted(Path(tmp).glob("pg*.png")):
+            partes.append(subprocess.run(
+                ["tesseract", str(png), "-", "-l", "por", "--psm", "4"],
+                capture_output=True, text=True, check=True,
+                env={"OMP_THREAD_LIMIT": "1", "PATH": "/usr/bin:/bin"}).stdout)
+        return "\n".join(partes)
 
 
 def ler_cartao(texto):
@@ -31,31 +51,61 @@ def ler_cartao(texto):
     nome = re.search(r"Empregado:\s*(.+?)\s*\|", texto).group(1).strip()
 
     bloco = texto.split("Totais de horas", 1)[1]
-    totais, pendente = {}, None
+    totais, pendente, ultimo = {}, None, None
     for linha in bloco.splitlines():
         # remove textos de assinatura que ficam na mesma linha
-        linha = re.sub(r"\s{2,}Assinatura.*$", "", linha).strip()
+        linha = re.sub(r"(^|\s+)(\S\s+)?Assinatura.*$", "", linha).strip()
         if not linha:
             continue
-        m = re.match(r"^(.*?)\s{2,}(\d+:\d{2}|\d+)$", linha)
-        if m:
-            totais[m.group(1).strip()] = m.group(2)
-            pendente = None
-        elif re.fullmatch(r"\d+:\d{2}|\d+", linha) and pendente:
+        m = re.match(rf"^(.*?)\s+({HORA}|-?\d+)$", linha)
+        if linha.startswith("(") and (pendente or ultimo):
+            # continuacao de descricao quebrada: "(dias)", "(noturno)"
+            par = re.match(r"^(\([^)]*\))\s*(.*)$", linha)
+            resto = par.group(2).strip()
+            if pendente:
+                ultimo = f"{pendente} {par.group(1)}"
+                totais[ultimo] = resto if re.fullmatch(rf"{HORA}|-?\d+", resto) else "1"
+                pendente = None
+            else:
+                novo = f"{ultimo} {par.group(1)}"
+                totais[novo] = totais.pop(ultimo); ultimo = novo
+        elif m and m.group(1).strip():
+            ultimo = m.group(1).strip(); totais[ultimo] = m.group(2); pendente = None
+        elif re.fullmatch(rf"{HORA}|-?\d+", linha) and pendente:
             # descricao quebrada em varias linhas (ex.: HORA EXTRA 100% NOTURNA / (noturno))
-            totais[pendente] = linha
-        elif linha.startswith("(") and pendente in totais:
-            novo = f"{pendente} {linha}"
-            totais[novo] = totais.pop(pendente)
-            pendente = None
+            ultimo = pendente; totais[ultimo] = linha; pendente = None
         else:
             pendente = linha
+    # valores negativos (ex.: ATRASO -06:08) entram positivos no Dominio
+    totais = {k: v.lstrip("-") for k, v in totais.items()}
     # Faltas de dia inteiro vem em "dias" nos totais; o Dominio recebe em horas.
     # Converte somando as Horas Previstas dos dias marcados como FALTA.
     for chave in list(totais):
         if norm(chave) in ("FALTAS", "FALTA") and ":" not in totais[chave]:
             totais[chave] = horas_falta(texto) or totais[chave]
-    return {"competencia": competencia, "matricula": matricula, "nome": nome, "totais": totais}
+    return {"competencia": competencia, "matricula": matricula, "nome": nome,
+            "totais": totais, "conferencia": conferir(texto, totais)}
+
+
+def minutos(v):
+    h, m = v.lstrip("-").split(":")
+    return int(h) * 60 + int(m)
+
+
+def conferir(texto, totais):
+    """Confere cada total em horas com a soma dos lancamentos diarios do cartao."""
+    corpo = texto.split("Totais de horas", 1)[0]
+    divergencias = []
+    for k, v in totais.items():
+        if ":" not in v or norm(k) in ("HORAS PREVISTAS", "HORAS TRABALHADAS", "SALDO ATUAL"):
+            continue
+        diarios = re.findall(re.escape(k) + rf":\s*({HORA})", corpo)
+        soma = sum(minutos(d) for d in diarios)
+        if norm(k).startswith("FALTA"):
+            continue
+        if soma != minutos(v):
+            divergencias.append(f"{k}: total {v} x soma diaria {soma // 60:02d}:{soma % 60:02d}")
+    return divergencias
 
 
 def horas_falta(texto):
@@ -88,7 +138,14 @@ def somar(a, b):
 def norm(t):
     import unicodedata
     t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
-    return " ".join(t.upper().split())
+    return re.sub(r"\s+%", "%", " ".join(t.upper().split()))
+
+
+def _ler(p):
+    try:
+        return texto_pdf(p)
+    except Exception as e:
+        return RuntimeError(f"PDF ilegivel ou corrompido: {e.__class__.__name__}")
 
 
 def main():
@@ -102,8 +159,18 @@ def main():
     ignorar = {norm(k) for k in cfg["ignorar"]}
 
     linhas, avisos = [], []
-    for pdf in a.pdfs:
-        c = ler_cartao(texto_pdf(pdf))
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        textos = list(ex.map(lambda p: (p, _ler(p)), a.pdfs))
+    for pdf, texto in textos:
+        try:
+            if isinstance(texto, Exception):
+                raise texto
+            c = ler_cartao(texto)
+        except Exception as e:
+            avisos.append(f"{Path(pdf).name}: NAO CONVERTIDO ({e})")
+            continue
+        for d in c["conferencia"]:
+            avisos.append(f"{c['nome']}: CONFERIR {d}")
         cod = cfg["empregados"].get(c["matricula"])
         if not cod:
             cod = c["matricula"]
