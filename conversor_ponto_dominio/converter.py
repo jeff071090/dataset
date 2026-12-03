@@ -78,6 +78,11 @@ def ler_cartao(texto):
             pendente = linha
     # valores negativos (ex.: ATRASO -06:08) entram positivos no Dominio
     totais = {k: v.lstrip("-") for k, v in totais.items()}
+    # OCR as vezes perde os ":" (ex.: 225:41 lido como 22541). Eventos em horas
+    # (tudo que nao e contagem de dias) com 3+ digitos sem ":" sao reformatados.
+    for k, v in totais.items():
+        if ":" not in v and len(v) >= 3 and not eh_dias(k):
+            totais[k] = f"{v[:-2]}:{v[-2:]}"
     # Faltas de dia inteiro vem em "dias" nos totais; o Dominio recebe em horas.
     # Converte somando as Horas Previstas dos dias marcados como FALTA.
     for chave in list(totais):
@@ -85,6 +90,10 @@ def ler_cartao(texto):
             totais[chave] = horas_falta(texto) or totais[chave]
     return {"competencia": competencia, "matricula": matricula, "nome": nome,
             "totais": totais, "conferencia": conferir(texto, totais)}
+
+
+def eh_dias(k):
+    return "(DIAS)" in norm(k) or norm(k) in ("FALTAS", "FALTA")
 
 
 def minutos(v):
@@ -97,7 +106,10 @@ def conferir(texto, totais):
     corpo = texto.split("Totais de horas", 1)[0]
     divergencias = []
     for k, v in totais.items():
-        if ":" not in v or norm(k) in ("HORAS PREVISTAS", "HORAS TRABALHADAS", "SALDO ATUAL"):
+        if eh_dias(k) or norm(k) in ("HORAS PREVISTAS", "HORAS TRABALHADAS", "SALDO ATUAL"):
+            continue
+        if ":" not in v:
+            divergencias.append(f"{k}: valor sem formato de horas ({v})")
             continue
         diarios = re.findall(re.escape(k) + rf":\s*({HORA})", corpo)
         soma = sum(minutos(d) for d in diarios)
