@@ -1,0 +1,334 @@
+/* ========================================================================
+   OPERAÇÃO DO GERENTE — visão geral, barra de competência, filtros da
+   escala, revisões, visão diária do setor, lista do dia no celular,
+   geração sem congelar a tela e empresa de demonstração.
+   (Ordem complementar: UX-02, UX-08, UX-09, UX-11, UX-13; seções 5.2 a 5.4)
+   ======================================================================== */
+
+function compSelecionada() { return { ano: parseInt(el('#ano').value, 10), mes: parseInt(el('#mes').value, 10) }; }
+function ativosNaCompetencia(ano, mes) { return ST.equipe.filter(function (f) { return periodoContrato(f, ano, mes); }); }
+
+/* ------------------------------------------------ barra de competência */
+function desenharBarraComp() {
+  var b = el('#barraComp'); if (!b) return;
+  var c = compSelecionada(); if (!c.ano || !c.mes) { b.innerHTML = ''; return; }
+  var a = ST.atual, sit = situacaoInstrumentos(c.ano, c.mes);
+  var mesmo = a && a.ano === c.ano && a.mes === c.mes;
+  var st = mesmo ? statusEfetivo(a) : '';
+  b.innerHTML = '<span>Empresa: <b>' + esc(EMPRESA.nome || '—') + '</b>' + (ST.demo ? ' <span class="pill pill-al">DEMONSTRAÇÃO — dados fictícios</span>' : '') + '</span>'
+    + '<span>Competência: <b>' + MESES[c.mes - 1] + '/' + c.ano + '</b></span>'
+    + '<span>Escala: ' + (mesmo ? '<span class="pill ' + ({ apto: 'pill-ok', pendente: 'pill-pend', conflito: 'pill-al' }[st] || 'pill-vi') + '">' + esc(STATUS_ROTULO[st] || st) + '</span>'
+        + ' <span class="mini-txt">rev. ' + (a.rev || '—') + ' · ' + esc(ROTULO_REV[a.revStatus] || 'rascunho') + '</span>' : '<span class="pill pill-neutro">não gerada</span>') + '</span>'
+    + '<span>Instrumento coletivo: <span class="pill ' + (enquadramentoOk(sit) ? 'pill-ok' : 'pill-pend') + '">' + esc(ROTULO_ENQ[sit.estado]) + '</span></span>'
+    + '<button class="bt ambar acao" data-gerar="1">' + (mesmo ? 'Gerar nova revisão' : 'Gerar escala') + '</button>';
+}
+
+/* ------------------------------------------------ visão geral (cartões com ação) */
+function desenharResumo() {
+  if (!el('#painelResumo')) return;
+  var c = compSelecionada(), a = ST.atual, eq = ST.equipe;
+  var mesmo = a && a.ano === c.ano && a.mes === c.mes;
+  var h = '<div class="res-topo"><h2>Visão geral</h2>'
+    + '<button class="bt linha2" data-demo="1" title="Cria uma empresa separada, só com dados fictícios">Usar demonstração</button>'
+    + '<button class="bt linha2" data-zerar="1">Começar do zero</button></div>';
+  if (!eq.length && !Object.keys(ST.setores).length) {
+    h += '<div class="cartao-acao" style="max-width:720px"><h3>Primeiro acesso</h3><ol style="margin:4px 0 8px 18px;font-size:14px;line-height:1.6">'
+      + '<li>Crie os <b>setores</b> (dias de funcionamento, mínimo de pessoas e almoço).</li>'
+      + '<li>Cadastre ou importe a <b>equipe</b> (a planilha modelo está na aba Equipe).</li>'
+      + '<li>Confira o <b>calendário</b> do mês e a <b>CCT/ACT</b> em Regras/CCT.</li>'
+      + '<li>Clique em <b>Gerar escala</b>, revise as <b>pendências</b> e imprima em <b>Relatórios</b>.</li></ol>'
+      + '<button class="bt ambar" data-ir="setores">Começar pelos setores</button></div>';
+    el('#painelResumo').innerHTML = h; return;
+  }
+  var ativos = ativosNaCompetencia(c.ano, c.mes), sit = situacaoInstrumentos(c.ano, c.mes);
+  h += '<div class="cartoes-acao">';
+  h += cartaoAcao('Pessoas ativas em ' + MESES[c.mes - 1] + '/' + c.ano, ativos.length, ativos.length + ' com contrato no período · ' + Object.keys(ST.setores).length + ' setor(es) cadastrado(s)', 'equipe', 'Ver equipe');
+  if (mesmo) {
+    var hojeD = new Date(), dRef = (hojeD.getFullYear() === a.ano && hojeD.getMonth() + 1 === a.mes) ? hojeD.getDate() : 1;
+    var folg = 0, pres = 0;
+    a.linhas.forEach(function (l) { var x = l.codigos[dRef - 1]; if (x && !ehDescanso(x)) pres++; else if (x !== COD.FORA && x !== COD.AUSENTE) folg++; });
+    h += cartaoAcao((dRef === hojeD.getDate() && hojeD.getMonth() + 1 === a.mes ? 'Hoje' : 'Dia ' + dRef) + ' (' + ddmm(dataDoDia(a, dRef)) + ')', pres,
+      pres + ' escalado(s) para trabalhar · ' + folg + ' de folga/descanso', 'dia:' + dRef, 'Ver quem trabalha');
+    var cob = (a.setores || []).filter(function (s) { return s.falta && s.falta.length; });
+    h += cartaoAcao('Setores com cobertura insuficiente', cob.length, cob.length ? cob.map(function (s) { return esc(s.setor) + ' (' + s.falta.length + ' dia(s))'; }).join(', ') : 'Nenhum setor abaixo do mínimo cadastrado.', 'escala', 'Ver cobertura');
+    var g = contarGraus(a), ger = (a.gerais || []).filter(function (p) { return p.grau === 'pend'; }).length;
+    h += cartaoAcao('Pendências de revisão', g.vi + g.pend + g.op + ger, g.vi + ' violação(ões) · ' + (g.pend + ger) + ' pendência(s) de informação · ' + g.op + ' conflito(s) operacional(is) · ' + g.al + ' alerta(s)', 'auditoria', 'Abrir pendências');
+  } else {
+    h += cartaoAcao('Escala de ' + MESES[c.mes - 1] + '/' + c.ano, '—', 'Ainda não gerada nesta competência.', 'gerar', 'Gerar escala');
+  }
+  var prox = new Date(c.ano, c.mes, 1), pz = prazoDivulgacao(prox.getFullYear(), prox.getMonth() + 1);
+  var pzAtual = prazoDivulgacao(c.ano, c.mes), revA = mesmo ? revisaoAberta(a) : null;
+  h += cartaoAcao('Divulgação da escala', pzAtual ? brIso(pzAtual) : '—',
+    (pzAtual ? 'Prazo do instrumento validado para ' + MESES[c.mes - 1] + ': divulgar até ' + brIso(pzAtual) + '. ' : 'Nenhum prazo de divulgação cadastrado para ' + MESES[c.mes - 1] + ' (vem da CCT/ACT validada). ')
+    + (revA && revA.divulgadaEm ? 'Divulgada em ' + brIso(revA.divulgadaEm) + '.' : (revA && revA.status === 'revisada' ? 'Revisada — registre a divulgação.' : 'Escala ainda não revisada.'))
+    + (pz ? ' Próximo mês: até ' + brIso(pz) + '.' : ''), 'relatorios', 'Relatórios e histórico');
+  h += cartaoAcao('Instrumento coletivo', ROTULO_ENQ[sit.estado], esc(sit.texto) + ' · Base normativa do app revisada em ' + brIso(NORMAS_CORTE) + '.', 'regras', 'Regras/CCT');
+  var lemb = lembretesDatas();
+  h += cartaoAcao('Próximas datas', lemb.length ? lemb[0].quando : '—', lemb.map(function (x) { return '<b>' + x.quando + '</b> — ' + esc(x.t); }).join('<br>') || 'Nenhum lembrete.', 'regras', 'Ver plano');
+  h += '</div>';
+  el('#painelResumo').innerHTML = h;
+}
+function cartaoAcao(tit, num, txt, alvo, rot) {
+  var data = alvo === 'gerar' ? 'data-gerar="1"' : alvo.indexOf('dia:') === 0 ? 'data-dia-setor="' + alvo.slice(4) + '"' : 'data-ir="' + alvo + '"';
+  return '<div class="cartao-acao"><h3>' + esc(tit) + '</h3><div class="num">' + esc(String(num)) + '</div><p>' + txt + '</p><button class="bt linha2" ' + data + '>' + esc(rot) + '</button></div>';
+}
+/** Lembretes informativos (sem transmissão automática). */
+function lembretesDatas() {
+  var hoje = hojeIso(), out = [];
+  if (hoje <= '2027-01-15') out.push({ d: '2027-01-15', quando: '15/01/2027', t: 'eSocial: atualizar os horários contratuais dos vínculos ativos (informativo — o app não transmite nada).' });
+  var dP = datasPEC(CONFIG);
+  if (dP) { var f2 = fmtData(dP.fase2.getFullYear(), dP.fase2.getMonth() + 1, dP.fase2.getDate()); if (hoje < f2) out.push({ d: f2, quando: brIso(f2), t: 'EC 141, 2ª etapa: limite de 40h semanais.' }); }
+  (ST.instrumentos || []).forEach(function (x) { if (x.status === 'validado' && x.fim && x.fim >= hoje && diasEntre(hoje, x.fim) <= 60) out.push({ d: x.fim, quando: brIso(x.fim), t: 'Fim da vigência: ' + (x.registro || TIPOS_INSTR[x.tipo]) + '.' }); });
+  return out.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+}
+
+/* ------------------------------------------------ filtros da escala */
+var FILTRO = { busca: '', setor: '', turno: '', status: '', periodo: 'mes', visao: 'op' };
+function preencherFiltros(a) {
+  var setores = {}, turnos = {};
+  a.linhas.forEach(function (l) { if (l.setor) setores[l.setor] = true; turnos[l.turno] = true; });
+  function opts(sel, mapa, rot, atual) {
+    var e = el(sel); if (!e) return;
+    e.innerHTML = '<option value="">todos</option>' + Object.keys(mapa).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === atual ? ' selected' : '') + '>' + esc(rot ? rot(k) : k) + '</option>'; }).join('');
+  }
+  opts('#fSetor', setores, null, FILTRO.setor);
+  opts('#fTurno', turnos, function (k) { return TURNOS[k] || k; }, FILTRO.turno);
+  var semanas = semanasDoMes(a), ep = el('#fPeriodo');
+  if (ep) ep.innerHTML = '<option value="mes">mês inteiro</option>' + semanas.map(function (s, i) {
+    return '<option value="s' + i + '"' + (FILTRO.periodo === 's' + i ? ' selected' : '') + '>semana ' + (i + 1) + ' (' + s.ini + ' a ' + s.fim + ')</option>'; }).join('');
+}
+/** Semanas seg–dom dentro do mês: [{ini, fim, dIni, dFim}] (dias do mês). */
+function semanasDoMes(a) {
+  var out = [], d = 1;
+  while (d <= a.dias) {
+    var w = diaSemana(a.ano, a.mes, d), fim = Math.min(a.dias, d + ((7 - w) % 7));
+    out.push({ dIni: d, dFim: fim, ini: ddmm(dataDoDia(a, d)), fim: ddmm(dataDoDia(a, fim)) });
+    d = fim + 1;
+  }
+  return out;
+}
+function linhaPassaFiltro(l) {
+  if (FILTRO.busca && normTxt(l.nome).indexOf(normTxt(FILTRO.busca)) === -1) return false;
+  if (FILTRO.setor && l.setor !== FILTRO.setor) return false;
+  if (FILTRO.turno && l.turno !== FILTRO.turno) return false;
+  if (FILTRO.status === 'prob' && !l.problemas.length) return false;
+  if (FILTRO.status && FILTRO.status !== 'prob' && l.status !== FILTRO.status) return false;
+  return true;
+}
+function diasDoFiltro(a) {
+  if (FILTRO.periodo === 'mes') return { ini: 1, fim: a.dias };
+  var s = semanasDoMes(a)[+FILTRO.periodo.slice(1)] || null;
+  return s ? { ini: s.dIni, fim: s.dFim } : { ini: 1, fim: a.dias };
+}
+
+/* ------------------------------------------------ barra de revisão */
+function desenharBarraRev() {
+  var b = el('#barraRev'), a = ST.atual; if (!b || !a) return;
+  var r = revisaoAberta(a), bloq = bloqueioRevisao(a), ro = somenteLeitura(a);
+  var h = '<span class="rev-tag">Revisão ' + (a.rev || '—') + ' · ' + esc(ROTULO_REV[a.revStatus] || 'Rascunho') + '</span>';
+  if (r && r.responsavel) h += '<span class="mini-txt">revisada por ' + esc(r.responsavel) + ' em ' + esc(String(r.revisadoEm).slice(0, 10).split('-').reverse().join('/')) + '</span>';
+  if (r && r.divulgadaEm) h += '<span class="mini-txt">divulgada em ' + brIso(r.divulgadaEm) + '</span>';
+  if (!ro) h += '<button class="bt linha2" data-rev="revisar"' + (bloq ? ' disabled title="' + esc('Não pode: ' + bloq) + '"' : '') + '>Marcar como revisada</button>'
+             + (bloq ? '<span class="mini-txt">Para revisar: ' + esc(bloq) + '.</span>' : '');
+  else h += '<span class="pill pill-neutro">Somente leitura</span><button class="bt linha2" data-rev="copiar">Copiar como rascunho</button>';
+  if (r && r.status === 'revisada' && !r.divulgadaEm) h += '<button class="bt linha2" data-rev="divulgar">Registrar divulgação</button>';
+  b.innerHTML = h;
+}
+function desenharRevisoes() {
+  var e = el('#listaRevisoes'); if (!e) return;
+  var ks = Object.keys(ST.revisoes || {}).sort().reverse();
+  if (!ks.length) { e.innerHTML = '<p class="vazio">Nenhuma revisão ainda. Gere uma escala.</p>'; return; }
+  var h = '<table><thead><tr><th>Competência</th><th>Rev.</th><th>Situação</th><th>Criada</th><th>Revisão/divulgação</th><th>Status do auditor</th><th></th></tr></thead><tbody>';
+  ks.forEach(function (k) {
+    var p = k.split('-');
+    ST.revisoes[k].slice().reverse().forEach(function (r) {
+      var aberta = ST.atual && ST.atual.ano === +p[0] && ST.atual.mes === +p[1] && ST.atual.rev === r.rev;
+      h += '<tr' + (aberta ? ' style="background:#f4f7fc"' : '') + '><td>' + MESES[+p[1] - 1] + '/' + p[0] + '</td><td>' + r.rev + '</td>'
+        + '<td><span class="pill ' + ({ revisada: 'pill-ok', substituida: 'pill-neutro' }[r.status] || 'pill-al') + '">' + ROTULO_REV[r.status] + '</span></td>'
+        + '<td class="mini-txt">' + esc(String(r.criadoEm).slice(0, 16).replace('T', ' ')) + '<br>' + esc(r.origem || '') + '</td>'
+        + '<td class="mini-txt">' + (r.responsavel ? esc(r.responsavel) + ', ' + esc(String(r.revisadoEm).slice(0, 10)) : '—') + (r.divulgadaEm ? '<br>divulgada ' + brIso(r.divulgadaEm) : '') + '</td>'
+        + '<td>' + esc(STATUS_ROTULO[r.snap.status] || r.snap.status || '') + '</td>'
+        + '<td>' + (aberta ? '<span class="mini-txt">aberta</span>' : '<button class="mini" data-abrir-rev="' + k + '|' + r.rev + '">Abrir</button>') + '</td></tr>';
+    });
+  });
+  e.innerHTML = h + '</tbody></table>';
+}
+
+/* ------------------------------------------------ visão diária do setor */
+function htmlDiaSetores(a, d) {
+  var dataIso = fmtData(a.ano, a.mes, d), fer = a.feriados.indexOf(dataIso) !== -1;
+  var grupos = {}, ordem = [];
+  a.linhas.forEach(function (l) { var k = l.setor || '(sem setor)'; if (!grupos[k]) { grupos[k] = []; ordem.push(k); } grupos[k].push(l); });
+  var h = '<p class="mini-txt">' + DIAS_SEMANA[diaSemana(a.ano, a.mes, d)] + ', ' + ddmm(dataDoDia(a, d)) + (fer ? ' — ' + esc(descricaoFeriado(dataIso)) : '') + '. Projeção da escala: não comprova presença.</p>';
+  ordem.sort().forEach(function (k) {
+    var g = grupos[k], trab = [], desc = [], ind = [];
+    g.forEach(function (l) {
+      var c = l.codigos[d - 1];
+      if (c === COD.FORA) ind.push(esc(l.nome) + ' — fora do período do contrato');
+      else if (c === COD.AUSENTE) ind.push(esc(l.nome) + ' — indisponível');
+      else if (c && !ehDescanso(c)) trab.push('<b>' + esc(l.nome) + '</b> — ' + (l.horario && l.escala !== '12x36' ? esc(l.horario.ini + '–' + l.horario.fim) + (l.horario.almoco ? ' · intervalo ' + esc(l.horario.almoco) : '') : esc(TURNOS[c] || c)));
+      else desc.push(esc(l.nome) + ' — ' + esc((ROTULO_COD[c] || [c])[0]));
+    });
+    var cs = configDoSetor(k), min = cs ? (+cs.min || 0) : 0;
+    var alm = (a.almocoTemporal || []).filter(function (x) { return x.setor === k && x.dias && x.dias.indexOf(d) !== -1; });
+    h += '<div class="dia-setor"><h4>' + esc(k) + ' · ' + trab.length + ' trabalhando' + (min ? ' de ' + min + ' exigido(s)' : '')
+      + (min && trab.length < min ? ' <span class="pill pill-vi">falta ' + (min - trab.length) + '</span>' : (min ? ' <span class="pill pill-ok">mínimo atendido</span>' : '')) + '</h4>'
+      + '<div class="mini-txt"><b>Quem trabalha</b></div><ul>' + (trab.length ? trab.map(function (x) { return '<li>' + x + '</li>'; }).join('') : '<li>ninguém</li>') + '</ul>'
+      + '<div class="mini-txt"><b>Quem descansa</b></div><ul>' + (desc.length ? desc.map(function (x) { return '<li>' + x + '</li>'; }).join('') : '<li>ninguém</li>') + '</ul>'
+      + (ind.length ? '<div class="mini-txt"><b>Indisponíveis</b></div><ul>' + ind.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + (alm.length ? '<p class="mini-txt" style="color:var(--alerta-tx)">Almoço: ' + esc(alm.map(function (x) { return x.txt || 'setor sem cobertura em parte do intervalo'; }).join(' ')) + '</p>' : '')
+      + '</div>';
+  });
+  return h;
+}
+function abrirDiaSetores(d) {
+  var a = ST.atual; if (!a) return;
+  d = Math.max(1, Math.min(a.dias, d));
+  var p = el('#painelDia');
+  p.innerHTML = '<div class="pd-topo"><h2 id="pdTitulo">Dia ' + ddmm(dataDoDia(a, d)) + ' por setor</h2>'
+    + '<div><button class="mini" data-dia-setor="' + (d - 1) + '"' + (d === 1 ? ' disabled' : '') + ' aria-label="Dia anterior">‹</button> '
+    + '<button class="mini" data-dia-setor="' + (d + 1) + '"' + (d === a.dias ? ' disabled' : '') + ' aria-label="Próximo dia">›</button> '
+    + '<button class="mini" data-fechar-dia="1" aria-label="Fechar painel">Fechar ×</button></div></div><div class="pd-corpo">' + htmlDiaSetores(a, d) + '</div>';
+  abrirPainelLateral(p);
+}
+function abrirPainelLateral(p) {
+  if (!p.classList.contains('aberto')) ULTIMO_FOCO = document.activeElement;
+  p.classList.add('aberto'); p.setAttribute('aria-hidden', 'false'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'pdTitulo');
+  var f = p.querySelector('[data-fechar-dia]') || p.querySelector('button'); if (f) f.focus();
+}
+
+/* ------------------------------------------------ lista do dia no celular */
+var DIA_MOBILE = 1;
+function desenharListaMobile() {
+  var e = el('#listaDiaMobile'), a = ST.atual; if (!e || !a) return;
+  DIA_MOBILE = Math.max(1, Math.min(a.dias, DIA_MOBILE));
+  e.innerHTML = '<div class="linha" style="align-items:center;gap:8px"><button class="bt linha2" data-dia-mob="' + (DIA_MOBILE - 1) + '"' + (DIA_MOBILE === 1 ? ' disabled' : '') + ' aria-label="Dia anterior">‹</button>'
+    + '<b style="flex:1;text-align:center">' + DS_CURTO[diaSemana(a.ano, a.mes, DIA_MOBILE)] + ' ' + ddmm(dataDoDia(a, DIA_MOBILE)) + '</b>'
+    + '<button class="bt linha2" data-dia-mob="' + (DIA_MOBILE + 1) + '"' + (DIA_MOBILE === a.dias ? ' disabled' : '') + ' aria-label="Próximo dia">›</button></div>'
+    + htmlDiaSetores(a, DIA_MOBILE);
+}
+
+/* ------------------------------------------------ geração sem congelar a tela */
+var GER_WORKER = null;
+/** Cria um Web Worker a partir do próprio código do app (blob: funciona em file://, sem rede). */
+function criarWorker() {
+  var s = document.querySelector('script:not([src])'); if (!s || typeof Worker === 'undefined' || typeof Blob === 'undefined') return null;
+  var stub = 'var __el=function(){return{value:"",textContent:"",innerHTML:"",hidden:false,style:{},dataset:{},classList:{add:function(){},remove:function(){},toggle:function(){},contains:function(){return false}},addEventListener:function(){},querySelectorAll:function(){return[]},querySelector:function(){return null},setAttribute:function(){},appendChild:function(){}}};'
+    + 'var document={addEventListener:function(){},querySelector:__el,querySelectorAll:function(){return[]},createElement:__el,body:__el(),documentElement:__el()};var window=self;var localStorage=null;var navigator=self.navigator||{};\n';
+  var fim = '\n;self.onmessage=function(ev){var m=ev.data;try{Object.keys(m.ST).forEach(function(k){ST[k]=m.ST[k];});'
+    + 'Object.keys(CONFIG).forEach(function(k){delete CONFIG[k];});Object.keys(m.CONFIG).forEach(function(k){CONFIG[k]=m.CONFIG[k];});'
+    + 'PROGRESSO=function(i,n,t){self.postMessage({prog:i/n,txt:t});};'
+    + 'var res=calcularCompetencia(m.ano,m.mes,ST.equipe);delete res.itens;if(res.setorRes)res.setorRes={movidos:new Array(res.setorRes.movidos.length),conflitos:new Array(res.setorRes.conflitos.length)};self.postMessage({prog:0.9,txt:"Analisando cobertura"});'
+    + 'var cob=analisarCobertura(res,m.ano,m.mes);var alm=analisarAlmoco(res,m.ano,m.mes);self.postMessage({ok:true,res:JSON.parse(JSON.stringify(res)),cobertura:cob,almoco:alm});}'
+    + 'catch(e){self.postMessage({erro:String(e&&e.stack||e)});}};';
+  try {
+    var url = URL.createObjectURL(new Blob([stub + s.textContent + fim], { type: 'text/javascript' }));
+    var w = new Worker(url); URL.revokeObjectURL(url); return w;
+  } catch (e) { return null; }
+}
+/** Gera a competência no worker (com progresso e cancelamento); sem worker, roda direto. */
+function gerarAssincrono(ano, mes, pronto) {
+  var w = criarWorker();
+  if (!w) { var res0 = calcularCompetencia(ano, mes, ST.equipe); pronto(res0, analisarCobertura(res0, ano, mes), analisarAlmoco(res0, ano, mes)); return; }
+  GER_WORKER = w;
+  var ov = el('#progressoGer'); ov.hidden = false; el('#progBarra').style.width = '3%'; el('#progTxt').textContent = 'Preparando ' + ST.equipe.length + ' pessoa(s)…';
+  var t0 = Date.now();
+  el('#btCancelarGer').focus();
+  w.onmessage = function (ev) {
+    var m = ev.data;
+    if (m.prog != null && !m.ok) { el('#progBarra').style.width = Math.round(m.prog * 100) + '%'; el('#progTxt').textContent = m.txt || ''; return; }
+    w.terminate(); GER_WORKER = null; ov.hidden = true;
+    if (m.erro) { aviso('Falha ao gerar: ' + m.erro.split('\n')[0], 'err'); return; }
+    m.res.tempoMs = Date.now() - t0;
+    pronto(m.res, m.cobertura, m.almoco);
+  };
+  w.onerror = function (e) {
+    // worker bloqueado pelo navegador: gera no próprio thread
+    try { w.terminate(); } catch (x) {}
+    GER_WORKER = null; ov.hidden = true;
+    var res = calcularCompetencia(ano, mes, ST.equipe); pronto(res, analisarCobertura(res, ano, mes), analisarAlmoco(res, ano, mes));
+  };
+  w.postMessage({ ano: ano, mes: mes, CONFIG: copiaJSON(CONFIG),
+                  ST: copiaJSON({ equipe: ST.equipe, meses: ST.meses, setores: ST.setores, feriadosExtras: ST.feriadosExtras, ferDesmarcados: ST.ferDesmarcados,
+                                  ferJustificativas: ST.ferJustificativas, fechamentos: ST.fechamentos, local: ST.local, instrumentos: ST.instrumentos,
+                                  enquadramento: ST.enquadramento, revisoes: ST.revisoes }) });
+}
+function cancelarGeracao() {
+  if (GER_WORKER) { GER_WORKER.terminate(); GER_WORKER = null; }
+  el('#progressoGer').hidden = true;
+  aviso('Geração cancelada. A escala anterior continua como estava.', '');
+}
+
+/* ------------------------------------------------ setores independentes */
+function criarSetor(nome) {
+  nome = sTxt(String(nome || '').trim(), 60);
+  if (!nome) return 'informe o nome do setor';
+  var k = chaveSetor(nome);
+  if (ST.setores[k]) return 'esse setor já existe';
+  ST.setores[k] = { nome: nome, modelo: '', abertos: [1, 2, 3, 4, 5, 6, 0], min: 0 };
+  salvar(); return '';
+}
+function removerSetor(k) {
+  if (ST.equipe.some(function (f) { return chaveSetor(f.setor) === k; })) return 'há funcionários neste setor: mude-os de setor antes';
+  delete ST.setores[k]; salvar(); return '';
+}
+
+/* ------------------------------------------------ empresa de demonstração */
+function usarDemonstracao() {
+  var ja = listaEmpresas().filter(function (e) { return /demonstra/i.test(e.nome); })[0];
+  if (ja) { trocarEmpresa(ja.id); aviso('Empresa de demonstração aberta (dados fictícios).', 'ok'); return; }
+  salvar();
+  var e = novaEmpresa('Demonstração (fictícia)');
+  trocarEmpresa(e.id);
+  ST.demo = true;
+  ST.local = { uf: 'MT', municipio: 'Campo Novo do Parecis (perfil demonstrativo)', cnae: '4711-3/02', atividade: 'Supermercado (fictício)', confirmados: {} };
+  ST.instrumentos = fixtureCCTTangara();
+  var nomes = ['Ana Demo', 'Bruno Demo', 'Carla Demo', 'Diego Demo', 'Elisa Demo', 'Fábio Demo', 'Gabi Demo', 'Hugo Demo', 'Íris Demo'];
+  [['Caixa', 'supermercado', 2], ['Reposição', 'supermercado', 1], ['Administrativo', 'escritorio', 0]].forEach(function (s) {
+    ST.setores[chaveSetor(s[0])] = { nome: s[0], modelo: s[1], abertos: abertosDe(modeloSetor(s[1]).dias), min: s[2] };
+  });
+  nomes.forEach(function (n, i) {
+    var setor = i < 4 ? 'Caixa' : i < 7 ? 'Reposição' : 'Administrativo';
+    ST.equipe.push({ id: novoId(), matricula: 9001 + i, nome: n, cargo: setor === 'Caixa' ? 'Operador(a) de caixa' : setor === 'Reposição' ? 'Repositor(a)' : 'Assistente administrativo',
+                     turno: i % 2 ? 'T' : 'M', sexo: i % 3 === 0 ? 'M' : 'F', setor: setor, escala: setor === 'Administrativo' ? '5x2' : '5x2r', tipoFolga: 'fixa' });
+  });
+  salvar(); desenharEquipe(); desenharFeriados(); desenharResumo(); desenharBarraComp(); desenharRegras();
+  aviso('Empresa de demonstração criada (separada das suas empresas). A CCT de Tangará da Serra entra só como fixture histórica de dezembro/2026.', 'ok');
+}
+
+/* ------------------------------------------------ ações de revisão */
+function aposTrocarRevisao() {
+  var a = ST.atual; if (!a) return;
+  el('#mes').value = a.mes; el('#ano').value = a.ano;
+  desenharGrade(); desenharAuditoria(); desenharResumo(); desenharRevisoes(); desenharBarraComp(); desenharFeriados();
+}
+function acaoRevisao(x) {
+  var a = ST.atual, e;
+  if (!a) return;
+  if (x === 'revisar') {
+    var nome = prompt('Nome de quem revisou esta escala (DP ou gestor responsável):');
+    if (nome == null) return;
+    e = marcarRevisada(a, nome);
+    if (e) { aviso('Não marcada como revisada: ' + e + '.', 'err'); return; }
+    aviso('Revisão ' + a.rev + ' marcada como revisada. Ela não muda mais; para ajustar, copie como rascunho.', 'ok');
+  } else if (x === 'copiar') {
+    copiarComoRascunho(a); aviso('Cópia criada como rascunho (rev. ' + ST.atual.rev + ').', 'ok');
+  } else if (x === 'divulgar') {
+    var d = prompt('Data em que a escala foi divulgada aos trabalhadores (dd/mm/aaaa):', hojeIso().split('-').reverse().join('/'));
+    if (d == null) return;
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(d).trim());
+    e = registrarDivulgacao(a, m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '');
+    if (e) { aviso('Divulgação não registrada: ' + e + '.', 'err'); return; }
+    aviso('Divulgação registrada.', 'ok');
+  }
+  aposTrocarRevisao();
+}
+function acaoEnquadramento(x) {
+  if (x === 'sem') {
+    var nome = prompt('O DP conferiu o Sistema Mediador e o sindicato e concluiu que NÃO há CCT/ACT aplicável. Nome do responsável:');
+    if (!nome || !String(nome).trim()) { aviso('Registro cancelado: o nome é obrigatório.', 'err'); return; }
+    var nota = prompt('Observação (opcional: onde foi conferido):', '') || '';
+    ST.enquadramento = { semInstrumento: true, validador: sTxt(String(nome).trim(), 80), validadoEm: hojeIso(), nota: sTxt(nota, 200) };
+  } else ST.enquadramento = { semInstrumento: false, validador: '', validadoEm: '', nota: '' };
+  salvar(); desenharRegras(); desenharBarraComp(); desenharResumo();
+}

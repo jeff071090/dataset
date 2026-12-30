@@ -6,7 +6,16 @@
  * Calcula a escala do mês para uma equipe, sem tocar na tela nem no estado.
  * Usada pela geração e pela simulação "precisa contratar?".
  */
+/** Calcula a competência com as regras coletivas efetivas (só instrumento validado e vigente). */
 function calcularCompetencia(ano, mes, equipe) {
+  return comColetivo(ano, mes, function (ef) {
+    var r = calcularCompetenciaBase(ano, mes, equipe);
+    r.coletivo = { regimeCompensatorioCCT: ef.regimeCompensatorioCCT, jornadaEtapa1: ef.jornadaEtapa1, prazoDivulgacao: ef.prazoDivulgacao,
+                   estado: ef.sit.estado, texto: ef.sit.texto, instrumento: ef.sit.principal ? ef.sit.principal.registro : '' };
+    return r;
+  });
+}
+function calcularCompetenciaBase(ano, mes, equipe) {
   // Quem foi admitido depois do mês ou desligado antes dele fica de fora.
   equipe = equipe.filter(function (f) { return periodoContrato(f, ano, mes); });
   var feriados = feriadosAtivos(ano, mes);
@@ -64,7 +73,8 @@ function calcularCompetencia(ano, mes, equipe) {
     it.opera = [];
     for (var od = 1; od <= dias; od++) {
       it.opera.push(!cfgSetor || (operaNoDia(cfgSetor, diaSemana(ano, mes, od))
-        && !(estado.fechaNoFeriado && feriados.indexOf(fmtData(ano, mes, od)) !== -1)));
+        && !(estado.fechaNoFeriado && feriados.indexOf(fmtData(ano, mes, od)) !== -1)
+        && !ehFechamentoEmpresa(fmtData(ano, mes, od))));
     }
     it.minSetor = cfgSetor ? (parseInt(cfgSetor.min, 10) || 0) : 0;
     estado.tipoFolga = f.tipoFolga || 'fixa';
@@ -273,29 +283,34 @@ function gerar() {
   var semNome = ST.equipe.filter(function (f) { return !String(f.nome || '').trim(); });
   if (semNome.length) { aviso('Há ' + semNome.length + ' funcionário(s) sem nome.', 'err'); irPara('equipe'); return; }
 
-  var res = calcularCompetencia(ano, mes, ST.equipe);
+  if (ST.atual && ST.atual.ano === ano && ST.atual.mes === mes && ST.atual.revStatus === 'revisada'
+      && !confirm('A escala de ' + MESES[mes - 1] + '/' + ano + ' já foi revisada (rev. ' + ST.atual.rev + '). Gerar cria uma NOVA revisão em rascunho; a revisada continua no histórico. Continuar?')) return;
+  gerarAssincrono(ano, mes, function (res, cobertura, almoco) { concluirGeracao(ano, mes, res, cobertura, almoco); });
+}
+function concluirGeracao(ano, mes, res, cobertura, almoco) {
   var feriados = res.feriados, dias = res.dias, linhas = res.linhas, setorRes = res.setorRes;
-  var cobertura = analisarCobertura(res, ano, mes);
-  var almoco = analisarAlmoco(res, ano, mes);
 
   ST.atual = { ano: ano, mes: mes, dias: dias, feriados: feriados, linhas: linhas, geradoEm: new Date(),
                regime: resumoRegime(ano, mes), cobertura: cobertura, almoco: almoco,
                setor: { movidas: setorRes.movidos.length, conflitos: setorRes.conflitos.length },
                status: res.status, setores: res.setores, almocoTemporal: res.almocoTemporal,
-               simulacao: !!CONFIG.modoSimulacao, log: [], digital: '' };
+               simulacao: !!CONFIG.modoSimulacao, log: [], digital: '', coletivo: res.coletivo, gerais: res.gerais };
   gravarHistorico(ST.atual);
   // A impressão digital é tirada DEPOIS de gravar o mês (o histórico do mês anterior entra nela).
   ST.atual.digital = impressaoDigital(ano, mes);
+  novaRevisao(ST.atual, 'gerada');
+  salvar();
 
   desenharGrade();
   desenharAuditoria();
   desenharMeses();
   desenharResumo();
   irPara('escala');
+  if (res.tempoMs) ST.atual.tempoMs = res.tempoMs;
 
   var comProblema = linhas.filter(function (l) { return l.problemas.length; }).length;
   aviso(comProblema
-    ? 'Escala gerada. ' + comProblema + ' de ' + linhas.length + ' funcionário(s) com ponto de atenção — veja a aba Auditoria.'
+    ? 'Escala gerada. ' + comProblema + ' de ' + linhas.length + ' funcionário(s) com ponto de atenção — veja a aba Pendências.'
     : 'Escala de ' + MESES[mes - 1] + '/' + ano + ' gerada. Nenhuma violação estrutural detectada.',
     comProblema ? '' : 'ok');
 }

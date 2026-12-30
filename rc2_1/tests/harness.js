@@ -16,6 +16,12 @@ let seq = 0;
 function func(o) { seq++; return Object.assign({ id: 'id_' + seq, matricula: String(seq), nome: 'Pessoa ' + seq, cargo: 'Atendente', turno: 'M', sexo: 'M', setor: 'Loja', escala: '5x2r', tipoFolga: 'fixa' }, o || {}); }
 function reset(ctx, cfg) {
   ctx.ST.equipe = []; ctx.ST.meses = {}; ctx.ST.setores = {}; ctx.ST.feriadosExtras = []; ctx.ST.ferDesmarcados = []; ctx.ST.atual = null;
+  ctx.ST.instrumentos = []; ctx.ST.fechamentos = []; ctx.ST.ferJustificativas = {}; ctx.ST.revisoes = {};
+  ctx.ST.local = { uf: '', municipio: '', cnae: '', atividade: '', confirmados: {} };
+  // Testes do motor: enquadramento revisado pelo DP (sem instrumento) e Sexta-feira Santa confirmada,
+  // para isolar as regras legais. Os testes U05/U06/U07/U20 mexem nisso de propósito.
+  ctx.ST.enquadramento = { semInstrumento: true, validador: 'DP teste', validadoEm: '2026-12-30', nota: '' };
+  for (let y = 2026; y <= 2028; y++) { const p = ctx.feriadosNacionais(y).find(f => f.tipo === 'religioso_local'); ctx.ST.local.confirmados[p.data] = true; }
   const base = JSON.parse(JSON.stringify(ctx.PADRAO));
   Object.keys(ctx.CONFIG).forEach(k => delete ctx.CONFIG[k]);
   Object.assign(ctx.CONFIG, base, cfg || {});

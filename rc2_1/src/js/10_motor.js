@@ -2,8 +2,11 @@
    MOTOR DE REGRAS  (espelho de gerador_escala_clt.gs)
    ======================================================================== */
 
+var _DESC = null;
 function ehDescanso(cod) {
-  return cod === '' || cod == null || CODIGOS_DESCANSO.indexOf(cod) !== -1;
+  if (cod === '' || cod == null) return true;
+  if (!_DESC) { _DESC = {}; CODIGOS_DESCANSO.forEach(function (c) { _DESC[c] = true; }); }
+  return _DESC[cod] === true;
 }
 function diasNoMes(ano, mes) { return new Date(ano, mes, 0).getDate(); }
 function diaSemana(ano, mes, dia) { return new Date(ano, mes - 1, dia).getDay(); }
@@ -374,7 +377,7 @@ function montarEscalaDoFuncionario(ano, mes, func, escala, feriados, estado, cfg
         else if (estado.folgaRot != null && w === estado.folgaRot && !(domAberto && domFolgaSemana)) cod = repSemana;
         else if (diasSeguidos >= cfg.limiteDiasConsecutivos) cod = COD.DSR;
         else if (trabNaSemana >= 5) cod = repouso;
-        else if (ehFeriado && estado.fechaNoFeriado) cod = COD.FER;   // setor fechado no feriado
+        else if (ehFeriado && (estado.fechaNoFeriado || ehFechamentoEmpresa(fmtData(ano, mes, dia)))) cod = COD.FER;   // setor fechado no feriado ou fechamento da empresa
         else if (ehFeriado) { cod = COD.PENDENTE; pendentes.push(dia - 1); }
         else cod = turno;
       }
@@ -414,7 +417,7 @@ function montarEscalaDoFuncionario(ano, mes, func, escala, feriados, estado, cfg
         if (ehFeriado) pendentes.push(dia - 1);
       }
 
-    } else if (esc === '6x1' && ((estado.diasFechadosTodos || []).indexOf(w) !== -1 || (ehFeriado && estado.fechaNoFeriado))) {
+    } else if (esc === '6x1' && ((estado.diasFechadosTodos || []).indexOf(w) !== -1 || (ehFeriado && (estado.fechaNoFeriado || ehFechamentoEmpresa(fmtData(ano, mes, dia)))))) {
       // Setor fechado neste dia (dia da semana sem funcionamento ou feriado
       // em setor que fecha): ninguém é escalado.
       cod = ehFeriado && (estado.diasFechadosTodos || []).indexOf(w) === -1 ? COD.FER : COD.DSR;
@@ -673,7 +676,8 @@ function modeloSetor(k) { return MODELOS_SETOR.filter(function (m) { return m.k 
 function operaNoDia(c, w) { return diasDoSetor(c).indexOf(w) !== -1; }
 function configDoSetor(nome) {
   var k = chaveSetor(nome);
-  return k && ST.setores[k] ? ST.setores[k] : null;
+  // Setor cadastrado sem atividade ainda não tem regra: segue o cargo.
+  return k && ST.setores[k] && ST.setores[k].modelo ? ST.setores[k] : null;
 }
 /** Escala que o setor pede: entra no lugar do "auto" pelo cargo. */
 function escalaSugeridaDoSetor(nome) {
@@ -857,7 +861,10 @@ function horasDoDiaFunc(f) {
 }
 function jornadaDoDia(esc, cfg, fase, carga) {
   if (carga && esc !== '12x36') return carga;
-  if (fase === 1 && String(cfg.jornadaEtapa1) === '8.4' && (esc === '5x2' || esc === '5x2r')) return 8.4;
+  var j84 = String(cfg.jornadaEtapa1);
+  // fora da geração, a tela usa o valor EFETIVO da escala aberta (8h24 só com instrumento validado)
+  if (cfg === CONFIG && !EM_COLETIVO && typeof ST !== 'undefined' && ST.atual && ST.atual.coletivo) j84 = ST.atual.coletivo.jornadaEtapa1;
+  if (fase === 1 && j84 === '8.4' && (esc === '5x2' || esc === '5x2r')) return 8.4;
   return cfg.jornadaHoras[esc] || 8;
 }
 

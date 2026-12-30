@@ -5,7 +5,7 @@
    em MODO SIMULAÇÃO, que marca toda a escala como simulação.
    Corte jurídico: 30/12/2026. Revisar a cada atualização normativa.
    ======================================================================== */
-var NORMAS_VERSAO = 'RC 2.1 · catálogo 2026.12.30';
+var NORMAS_VERSAO = 'RC 2.1 · catálogo 2026.12.30 (complementar UX/CCT/2027)';
 var NORMAS_CORTE = '2026-12-30';
 
 /** Constantes legais (não editáveis na operação normal). */
@@ -43,7 +43,12 @@ var FONTES = {
   L10101: { t: 'Lei 10.101/2000, arts. 6º e 6º-A', u: 'https://www.planalto.gov.br/ccivil_03/leis/l10101.htm' },
   P1316: { t: 'Portaria MTE 1.316/2026 — comércio em feriados', u: 'https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/julho/portaria-regulamenta-o-trabalho-no-comercio-durante-os-feriados' },
   L605: { t: 'Lei 605/1949, art. 9º', u: 'https://www.planalto.gov.br/ccivil_03/leis/l0605.htm' },
-  ESOCIAL: { t: 'eSocial — informar as novas jornadas até 15/01/2027', u: 'https://www.gov.br/esocial/pt-br/noticias/fim-da-escala-6x1-empregadores-devem-informar-as-mudancas-nas-jornadas-de-trabalho-no-esocial-ate-15-de-janeiro/' }
+  ESOCIAL: { t: 'eSocial — informar as novas jornadas até 15/01/2027', u: 'https://www.gov.br/esocial/pt-br/noticias/fim-da-escala-6x1-empregadores-devem-informar-as-mudancas-nas-jornadas-de-trabalho-no-esocial-ate-15-de-janeiro/' },
+  L9093: { t: 'Lei 9.093/1995 — feriados civis e religiosos', u: 'https://www.planalto.gov.br/ccivil_03/leis/l9093.htm' },
+  L662: { t: 'Lei 662/1949 — feriados nacionais', u: 'https://www.planalto.gov.br/ccivil_03/leis/l0662.htm' },
+  MGI10334: { t: 'Portaria MGI 10.334/2026 — calendário 2027 da Administração Pública Federal (pontos facultativos não valem para a empresa privada)', u: 'https://www.in.gov.br/en/web/dou/-/portaria-mgi-n-10.334-de-28-de-dezembro-de-2026-753080987' },
+  MEDIADOR: { t: 'Sistema Mediador (MTE) — consulta de instrumentos coletivos', u: 'https://mediador.trabalho.gov.br/sistemas/mediador/consultarinstcoletivo' },
+  CCT_TGA: { t: 'CCT comércio varejista Tangará da Serra e região (MT000067/2025) e 3º aditivo — fixture histórica de demonstração', u: 'https://fecomerciomt.org.br/sindicatos/convencoes-coletivas/' }
 };
 
 /**
@@ -99,6 +104,15 @@ var REGRAS = [
     v: 'feriado trabalhado sem folga compensatória no mês: compensar no prazo da CCT ou pagar em dobro', f: ['L605'], ref: 'art. 9º da Lei 605/1949' },
   { id: 'P05', sev: 'pend', t: 'Exceção do art. 8º', perfil: 'nível superior + remuneração ≥ 2,5 × teto do RGPS',
     v: 'caso especial não homologado: horas não conferidas; confirmar diploma, remuneração e instrumento', f: ['EC141'], ref: 'art. 8º da EC 141/2026' },
+  { id: 'P06', sev: 'pend', t: 'Feriado local a confirmar', perfil: 'todos',
+    v: 'feriado religioso municipal (ex.: Sexta-feira Santa) aplicado sem confirmação da lei local, ou feriado local cadastrado como pendente (não aplicado)',
+    f: ['L9093', 'L662', 'MGI10334'], ref: 'Lei 9.093/1995; ponto facultativo público não é feriado da empresa privada' },
+  { id: 'P07', sev: 'pend', t: 'Enquadramento coletivo (CCT/ACT)', perfil: 'todos',
+    v: 'sem instrumento validado e vigente na competência (ou sem registro de que não há instrumento): exceções coletivas não se aplicam e a escala não pode ser final',
+    f: ['MEDIADOR', 'EC141'], ref: 'art. 7º, XXVI, da CF; art. 7º, §§ 1º e 2º, da EC 141' },
+  { id: 'P08', sev: 'pend', t: 'Histórico anterior não revisado', perfil: 'todos',
+    v: 'a escala do mês anterior existe só como rascunho: a continuidade (semana, dias e domingos) usa um histórico não confirmado', f: [], ref: 'continuidade' },
+  { id: 'A01', sev: 'al', t: 'Instrumento coletivo vencendo', perfil: 'todos', v: 'aviso com 60, 30, 15 e 7 dias do fim da vigência', f: ['MEDIADOR'], ref: 'vigência' },
   { id: 'O01', sev: 'op', t: 'Folgas simultâneas no setor', perfil: 'regra da empresa',
     v: 'no máximo N pessoas do setor em descanso no mesmo dia de funcionamento', f: [], ref: 'parâmetro da empresa' },
   { id: 'O02', sev: 'op', t: 'Mínimo trabalhando no setor', perfil: 'regra da empresa', v: 'mínimo de pessoas trabalhando por dia de funcionamento', f: [], ref: 'cadastro do setor' },

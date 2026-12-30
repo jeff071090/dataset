@@ -1,118 +1,6 @@
 /* ========================================================================
    RESUMO (tela inicial)
    ======================================================================== */
-function desenharResumo() {
-  if (!el('#painelResumo')) return;
-  var a = ST.atual, eq = ST.equipe, hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-  var porEscala = {};
-  eq.forEach(function (f) {
-    var e = f.escala || escalaSugeridaDoSetor(f.setor) || definirEscalaPorCargo(f.cargo, hoje.getFullYear(), hoje.getMonth() + 1);
-    porEscala[e] = (porEscala[e] || 0) + 1;
-  });
-  var meio = eq.filter(function (f) { return horasDoDiaFunc(f) && horasDoDiaFunc(f) <= 6; }).length;
-  var art8 = eq.filter(isentoArt8).length;
-  var setores = {}; eq.forEach(function (f) { var k = chaveSetor(f.setor); if (k) setores[k] = true; });
-  var nSet = Object.keys(setores).length, nSetCfg = Object.keys(setores).filter(function (k) { return ST.setores[k]; }).length;
-  var meses = Object.keys(ST.meses).sort();
-
-  var h = '<div class="res-topo"><h2>Resumo da empresa</h2>'
-    + '<button class="bt linha2" data-zerar="1">Começar do zero</button>'
-    + '<button class="bt ambar" data-ir="equipe">Gerar ou revisar escala</button></div>'
-    + (eq.length ? '' : '<div class="dica-clique" style="margin-bottom:16px"><span class="seta"></span><span><b>Tudo em branco.</b> Comece pela aba <b>Equipe</b>: cadastre os funcionários um a um ou use <b>Importar planilha</b> (a planilha modelo está no mesmo lugar). Depois escolha o mês e clique em <b>Gerar escala</b>.</span></div>')
-    + '<div class="res-grid">';
-
-  h += '<div class="res-card"><h3>Funcionários</h3><div class="res-num">' + eq.length + '<small>cadastrados</small></div><ul class="res-lista">'
-    + Object.keys(porEscala).sort().map(function (e) { return '<li><span>' + esc(ROTULO_ESCALA[e] || e) + '</span><b>' + porEscala[e] + '</b></li>'; }).join('')
-    + (meio ? '<li><span>Meio período</span><b>' + meio + '</b></li>' : '')
-    + (art8 ? '<li><span>Exceção do art. 8º (sem controle de jornada)</span><b>' + art8 + '</b></li>' : '')
-    + '<li><span>Setores (com atividade definida)</span><b>' + nSet + ' (' + nSetCfg + ')</b></li></ul>'
-    + '<button class="bt linha2 acao" data-ir="equipe">Ver equipe</button></div>';
-
-  h += '<div class="res-card"><h3>Escalas geradas</h3><div class="res-num">' + meses.length + '<small>' + (meses.length === 1 ? 'mês guardado' : 'meses guardados') + '</small></div><ul class="res-lista">'
-    + (meses.length ? meses.slice(-4).reverse().map(function (k) { var p = k.split('-'); return '<li><span>' + MESES[+p[1] - 1] + '/' + p[0] + '</span><b>' + ST.meses[k].length + ' pessoa(s)</b></li>'; }).join('')
-                    : '<li><span>Nenhuma escala gerada ainda.</span></li>')
-    + '</ul>' + (a ? '<button class="bt linha2 acao" data-ir="escala">Abrir ' + MESES[a.mes - 1] + '/' + a.ano + '</button>' : '') + '</div>';
-
-  if (a) {
-    var vi = 0, al = 0, pessoas = 0, tipos = {}, stR = statusEfetivo(a);
-    a.linhas.forEach(function (l) {
-      if (l.problemas.length) pessoas++;
-      l.problemas.forEach(function (p) {
-        if (p.grau === 'vi') vi++; else al++;
-        var t = (p.lei || '').split(' — ')[0].split(';')[0];
-        tipos[t] = (tipos[t] || 0) + 1;
-      });
-    });
-    var topo = Object.keys(tipos).sort(function (x, y) { return tipos[y] - tipos[x]; }).slice(0, 4);
-    h += '<div class="res-card"><h3>Alertas — ' + MESES[a.mes - 1] + '/' + a.ano + '</h3><div class="res-num">' + (vi + al)
-      + '<small>' + vi + ' violação(ões) · ' + al + ' pendência(s), conflito(s) e alerta(s)</small></div>'
-      + '<div><span class="pill ' + ({ apto: 'ok', pendente: 'pend', conflito: 'op' }[stR] || 'vi') + '">' + esc(STATUS_ROTULO[stR] || '') + '</span> '
-      + '<span style="font-size:12px;color:var(--tinta-fraca)">' + pessoas + ' de ' + a.linhas.length + ' funcionário(s)</span></div>'
-      + (topo.length ? '<ul class="res-lista">' + topo.map(function (t) { return '<li><span>' + esc(t) + '</span><b>' + tipos[t] + '</b></li>'; }).join('') + '</ul>' : '')
-      + '<button class="bt linha2 acao" data-ir="auditoria">Ver auditoria</button></div>';
-  } else {
-    h += '<div class="res-card"><h3>Alertas</h3><div class="res-num">—</div><p style="margin:0;font-size:12.5px;color:var(--tinta-fraca)">Gere a escala de um mês para ver as violações e os pontos de atenção.</p>'
-      + '<button class="bt linha2 acao" data-ir="equipe">Gerar escala</button></div>';
-  }
-
-  var cob = a ? (a.cobertura || []) : [], falta = cob.filter(function (c) { return c.falta.length; });
-  var almVazio = a ? (a.almoco || []).filter(function (x) { return x.vazios.length; }) : [];
-  h += '<div class="res-card"><h3>Cobertura dos setores</h3>';
-  if (!a) h += '<p style="margin:0;font-size:12.5px;color:var(--tinta-fraca)">Aparece depois de gerar a escala.</p>';
-  else if (!cob.length) h += '<p style="margin:0;font-size:12.5px;color:var(--tinta-fraca)">Defina o mínimo de pessoas por dia em Equipe → Setores e atividades para o app dizer se precisa contratar.</p>';
-  else {
-    h += '<div class="res-num">' + falta.length + '<small>de ' + cob.length + ' setor(es) com falta de gente</small></div><ul class="res-lista">'
-      + cob.map(function (c) {
-          return '<li><span>' + esc(c.setor) + '</span>' + (c.falta.length
-            ? '<b style="color:var(--erro-tx)">falta em ' + c.falta.length + ' dia(s)' + (c.fechaCom ? ' · fecha com ' + c.fechaCom : '') + '</b>'
-            : '<b style="color:var(--ok-tx)">ok</b>') + '</li>';
-        }).join('') + '</ul>';
-  }
-  if (almVazio.length) h += '<div style="font-size:12px;color:var(--alerta-tx)">Almoço: ' + almVazio.map(function (x) { return esc(x.setor); }).join(', ') + ' fica(m) vazio(s) em algum dia.</div>';
-  h += (a ? '<button class="bt linha2 acao" data-ir="escala">Ver cobertura</button>' : '') + '</div>';
-
-  var passos = passosDoPlano(), prox = passos.filter(function (p) { return !(p.auto ? hoje >= p.data : ST.plano[p.id]) && p.data >= hoje; }).slice(0, 4);
-  var atrasados = passos.filter(function (p) { return !p.auto && !ST.plano[p.id] && p.data < hoje; });
-  h += '<div class="res-card"><h3>Próximas datas</h3><ul class="res-lista">'
-    + (prox.length ? prox.map(function (p) { var dd = Math.round((p.data - hoje) / 864e5);
-        return '<li><span><b>' + fmtBR(p.data) + '</b> · ' + esc(p.t) + '</span><span class="pill ' + (dd <= 7 ? 'al' : 'ok') + '">' + (dd === 0 ? 'hoje' : 'em ' + dd + ' dia(s)') + '</span></li>'; }).join('')
-                   : '<li><span>Nenhuma data pendente.</span></li>')
-    + '</ul>' + (atrasados.length ? '<div><span class="pill vi">' + atrasados.length + ' passo(s) atrasado(s)</span></div>' : '')
-    + '<button class="bt linha2 acao" data-ir="plano">' + (momentoEC() === 'preparo' ? 'Ver plano EC 141' : 'Ver próximos passos') + '</button></div>';
-
-  var dP = datasPEC(CONFIG), feitos = passos.filter(function (p) { return p.auto ? hoje >= p.data : ST.plano[p.id]; }).length;
-  var pct = passos.length ? Math.round(100 * feitos / passos.length) : 0;
-  var mom = momentoEC();
-  // Antes da vigência: o mês em que a EC começa. Depois: o mês de hoje.
-  var refMes = mom === 'preparo' && dP ? dP.fase1 : hoje;
-  var chave1 = refMes.getFullYear() + '-' + ('0' + (refMes.getMonth() + 1)).slice(-2);
-  var em6x1 = eq.filter(function (f) { return f.escala === '6x1'; }).length;
-  var temVi = a && a.linhas.some(function (l) { return l.problemas.some(function (p) { return p.grau === 'vi'; }); });
-  var itens = [
-    [ST.meses[chave1] ? 'ok' : 'no', 'Escala de ' + MESES[refMes.getMonth()] + '/' + refMes.getFullYear() + (mom === 'preparo' ? ' (mês em que a EC 141 começa)' : ' (mês atual)') + (ST.meses[chave1] ? ' gerada' : ' ainda não gerada')],
-    [em6x1 ? (CONFIG.converter6x1 ? 'al' : 'no') : 'ok', em6x1 ? em6x1 + ' pessoa(s) com 6x1 escolhida à mão' + (CONFIG.converter6x1 ? ' (o app converte na vigência)' : ' — sem conversão') : 'Ninguém fixado na 6x1'],
-    [nSet && nSetCfg < nSet ? 'al' : 'ok', nSet ? nSetCfg + ' de ' + nSet + ' setor(es) com atividade e dias definidos' : 'Sem setores cadastrados'],
-    [a ? (temVi ? 'no' : 'ok') : 'al', a ? 'Última escala gerada ' + (temVi ? 'tem violações' : 'sem violações') : 'Nenhuma escala gerada nesta sessão'],
-    [falta.length ? 'no' : (cob.length ? 'ok' : 'al'), falta.length ? falta.length + ' setor(es) precisam de contratação' : (cob.length ? 'Cobertura dos setores fechada' : 'Mínimo por setor não definido')],
-    (function () { var n = eq.filter(function (f) { return conferirHorarioCadastro(f); }).length;
-      return [n ? 'al' : 'ok', n ? n + ' pessoa(s) com horário de entrada/saída diferente da jornada da escala (veja a aba Equipe)' : 'Horários de entrada e saída batem com a jornada']; })()
-  ];
-  if (!eq.length) itens = [];   // sem equipe, a lista de checagens não diz nada
-  var ruins = itens.filter(function (x) { return x[0] === 'no'; }).length, medios = itens.filter(function (x) { return x[0] === 'al'; }).length;
-  var sit = ruins ? ['vi', 'Pendências'] : medios ? ['al', 'Atenção'] : ['ok', 'Em dia'];
-  h += '<div class="res-card"><h3>' + (mom === 'preparo' ? 'Situação da adequação à EC 141' : 'Situação da empresa na EC 141') + '</h3>'
-    + (mom !== 'preparo' && dP ? '<div><span class="pill ok">' + (mom === 'etapa1' ? '1ª etapa em vigor desde ' + fmtBR(dP.fase1) : 'EC 141 totalmente em vigor') + '</span></div>' : '')
-    + (!eq.length ? '<p style="margin:0;font-size:12.5px;color:var(--tinta-fraca)">Cadastre a equipe e gere a escala do mês para acompanhar aqui a situação da empresa.</p>' : '<div style="display:flex;align-items:center;gap:10px"><span class="pill ' + sit[0] + '" style="font-size:13px">' + sit[1] + '</span>'
-    + '<span style="font-size:12px;color:var(--tinta-fraca)">' + (mom === 'preparo' ? 'plano' : 'próxima etapa') + ': ' + feitos + ' de ' + passos.length + ' passos (' + pct + '%)</span></div>')
-    + '<div class="barra" role="img" aria-label="' + pct + '% do plano concluído"><span style="width:' + pct + '%"></span></div>'
-    + itens.map(function (x) { return '<div class="chk ' + x[0] + '"><i>' + (x[0] === 'ok' ? '✓' : x[0] === 'al' ? '!' : '✗') + '</i><span>' + esc(x[1]) + '</span></div>'; }).join('')
-    + (dP ? '<div style="font-size:12px;color:var(--tinta-fraca)">' + (mom === 'preparo' ? '2 DSR e 42h a partir de <b>' + fmtBR(dP.fase1) + '</b> · 40h a partir de <b>' + fmtBR(dP.fase2) + '</b>'
-         : mom === 'etapa1' ? 'Hoje: até 42h e 2 DSR por semana · próxima etapa: <b>40h em ' + fmtBR(dP.fase2) + '</b>' : 'Até 40h e 2 DSR por semana') + '</div>' : '')
-    + '</div>';
-  h += '</div>';
-  el('#painelResumo').innerHTML = h;
-}
-
 function desenharEquipe() {
   var tb = el('#tbEquipe tbody');
   desenharResumo();
@@ -199,48 +87,51 @@ function desenharRegime() {
       + ' · 40h a partir de ' + fmtBR(d.fase2) + '. Ajuste na aba Parâmetros.</span>' : '');
 }
 
+var TIPO_FER = { nacional: 'Feriado nacional (lei federal)', religioso_local: 'Religioso — depende de lei municipal', ponto_facultativo: 'Ponto facultativo público',
+                 estadual: 'Feriado estadual (lei)', municipal: 'Feriado municipal (lei)', religioso_municipal: 'Religioso municipal (Lei 9.093/1995)', cct: 'Previsto em CCT/ACT' };
 function desenharFeriados() {
-  var ano = parseInt(el('#ano').value, 10);
-  var mes = parseInt(el('#mes').value, 10);
+  var ano = parseInt(el('#ano').value, 10), mes = parseInt(el('#mes').value, 10);
   if (!ano || !mes) return;
-  var sug = sugestoesDoMes(ano, mes);
-  var pre = ano + '-' + (mes < 10 ? '0' + mes : mes);
+  var loc = ST.local || (ST.local = { uf: '', municipio: '', cnae: '', atividade: '', confirmados: {} });
+  var sug = sugestoesDoMes(ano, mes), pre = ano + '-' + (mes < 10 ? '0' + mes : mes);
   var extras = ST.feriadosExtras.filter(function (f) { return f.data.indexOf(pre) === 0; });
-
-  var h = '';
-  if (!sug.length && !extras.length) {
-    h += '<p class="vazio">Nenhum feriado nacional em ' + MESES[mes - 1] + '/' + ano
-       + '. Se a sua cidade tiver feriado municipal neste mês, acrescente abaixo.</p>';
-  } else {
-    h += '<table><thead><tr><th style="width:52px">Vale?</th><th style="width:120px">Data</th><th style="width:74px">Dia</th><th>Descrição</th><th style="width:230px">Base</th><th style="width:60px"></th></tr></thead><tbody>';
-    sug.forEach(function (f) {
-      var marcado = f.certo ? ST.ferDesmarcados.indexOf(f.data) === -1
-                            : ST.ferDesmarcados.indexOf('+' + f.data) !== -1;
-      var p = f.data.split('-');
-      var w = diaSemana(+p[0], +p[1], +p[2]);
-      h += '<tr><td style="text-align:center"><input type="checkbox" data-fer="' + f.data + '" data-certo="' + (f.certo ? 1 : 0) + '"' + (marcado ? ' checked' : '') + '></td>'
-        + '<td>' + p[2] + '/' + p[1] + '/' + p[0] + '</td>'
-        + '<td>' + DS_CURTO[w] + '</td>'
-        + '<td>' + esc(f.desc) + '</td>'
-        + '<td style="font-size:11.5px;color:var(--tinta-fraca)">' + esc(f.lei) + '</td><td></td></tr>';
-    });
-    extras.forEach(function (f) {
-      var p2 = f.data.split('-');
-      var w2 = diaSemana(+p2[0], +p2[1], +p2[2]);
-      h += '<tr><td style="text-align:center"><input type="checkbox" checked disabled></td>'
-        + '<td>' + p2[2] + '/' + p2[1] + '/' + p2[0] + '</td>'
-        + '<td>' + DS_CURTO[w2] + '</td>'
-        + '<td>' + esc(f.desc) + '</td>'
-        + '<td style="font-size:11.5px;color:var(--tinta-fraca)">acrescentado por você</td>'
-        + '<td><button class="mini" data-rmfer="' + f.data + '">remover</button></td></tr>';
-    });
-    h += '</tbody></table>';
-  }
-  el('#listaFeriados').innerHTML = h;
-
+  var fech = (ST.fechamentos || []).filter(function (f) { return f.data.indexOf(pre) === 0; });
   var ativos = feriadosAtivos(ano, mes);
-  el('#infoMes').textContent = MESES[mes - 1] + '/' + ano + ' — ' + diasNoMes(ano, mes)
-    + ' dias, ' + ativos.length + ' feriado(s) considerado(s).';
+  function dataCel(d) { var p = d.split('-'); return '<td>' + p[2] + '/' + p[1] + '</td><td>' + DS_CURTO[diaSemana(+p[0], +p[1], +p[2])] + '</td>'; }
+  var h = '<table class="tab-fer"><thead><tr><th>Data</th><th>Dia</th><th>Descrição</th><th>Tipo e fundamento</th><th>Situação no app</th><th>Ação</th></tr></thead><tbody>';
+  sug.forEach(function (f) {
+    var tipo = f.tipo || 'nacional', vale = ativos.indexOf(f.data) !== -1, sit, acao = '';
+    if (tipo === 'ponto_facultativo') {
+      sit = '<span class="pill pill-neutro">Não aplicado</span><div class="mini-txt">Ponto facultativo vale para repartições públicas, não para a empresa privada.</div>';
+      acao = '<button class="mini" data-fer-registrar="' + f.data + '" data-desc="' + esc(f.desc) + '">Registrar como feriado local/CCT…</button> '
+           + '<button class="mini" data-fer-fechar="' + f.data + '" data-desc="' + esc(f.desc) + '">Empresa vai fechar…</button>';
+    } else if (vale) {
+      var pend = tipo === 'religioso_local' && !(loc.confirmados || {})[f.data];
+      sit = pend ? '<span class="pill pill-pend">Aplicado — pendente de confirmação</span><div class="mini-txt">Confirme a lei municipal' + (loc.municipio ? ' de ' + esc(loc.municipio) : '') + '.</div>'
+                 : '<span class="pill pill-ok">Aplicado</span>';
+      acao = (pend ? '<button class="mini" data-fer-confirmar="' + f.data + '">DP confirmou a lei</button> ' : '')
+           + '<button class="mini" data-fer-desmarcar="' + f.data + '">Não se aplica…</button>';
+    } else {
+      sit = '<span class="pill pill-al">Desmarcado</span><div class="mini-txt">Justificativa: ' + esc((ST.ferJustificativas || {})[f.data] || '') + '</div>';
+      acao = '<button class="mini" data-fer-reativar="' + f.data + '">Voltar a aplicar</button>';
+    }
+    h += '<tr>' + dataCel(f.data) + '<td><b>' + esc(f.desc) + '</b></td><td class="mini-txt">' + esc(TIPO_FER[tipo]) + '<br>' + esc(f.lei) + '</td><td>' + sit + '</td><td>' + acao + '</td></tr>';
+  });
+  extras.forEach(function (f) {
+    var conf = (f.situacao || 'confirmado') === 'confirmado';
+    h += '<tr>' + dataCel(f.data) + '<td><b>' + esc(f.desc) + '</b></td><td class="mini-txt">' + esc(TIPO_FER[f.tipo] || 'Feriado local') + '<br>' + esc(f.fonte || 'fonte não informada') + '</td>'
+      + '<td>' + (conf ? '<span class="pill pill-ok">Aplicado</span>' : '<span class="pill pill-pend">Pendente — não aplicado</span>') + '</td>'
+      + '<td>' + (conf ? '' : '<button class="mini" data-fer-ok="' + f.data + '">Confirmar (DP)</button> ') + '<button class="mini" data-rmfer="' + f.data + '">remover</button></td></tr>';
+  });
+  fech.forEach(function (f) {
+    h += '<tr>' + dataCel(f.data) + '<td><b>Fechamento da empresa</b>' + (f.desc ? ' — ' + esc(f.desc) : '') + '</td><td class="mini-txt">Decisão da empresa: todos ficam em "feriado não trabalhado" (FER). Não substitui os repousos da semana.<br>' + esc(f.motivo || '') + '</td>'
+      + '<td><span class="pill pill-ok">Aplicado</span></td><td><button class="mini" data-rmfech="' + f.data + '">remover</button></td></tr>';
+  });
+  if (!sug.length && !extras.length && !fech.length) h += '<tr><td colspan="6" class="vazio">Nenhuma data em ' + MESES[mes - 1] + '/' + ano + '. Acrescente os feriados estaduais e municipais abaixo.</td></tr>';
+  h += '</tbody></table>';
+  el('#listaFeriados').innerHTML = h;
+  el('#infoMes').textContent = MESES[mes - 1] + '/' + ano + ' — ' + diasNoMes(ano, mes) + ' dias, ' + ativos.length + ' data(s) aplicada(s) como feriado ou fechamento.';
+  if (el('#locUF')) { el('#locUF').value = loc.uf || ''; el('#locMun').value = loc.municipio || ''; }
 }
 
 var DEF_PARAMS = [
@@ -354,23 +245,17 @@ function desenharMeses() {
 
 function desenharAjuda() {
   var passos = [
-    ['Comece pelo Resumo', 'A aba <b>Resumo</b> abre primeiro e mostra a situação da empresa: funcionários por escala, meses de escala gerados, violações e pontos de atenção da última escala, setores com falta de gente, próximas datas do plano e a situação da adequação à EC 141. Cada cartão tem um botão que leva à aba certa.'],
-    ['Entenda cada dia com um clique', 'Na aba Escala, <b>clique em qualquer dia da grade</b> (ou no calendário da ficha). Abre um painel ao lado com: o que aquele código significa (DSR, folga, folga compensatória, feriado…), por que caiu naquele dia, a semana da pessoa com a contagem de DSR, por que há 2 ou 3 dias de descanso seguidos e por que o colega do setor está diferente. A linha azul na grade marca o começo de cada semana (segunda-feira).'],
-    ['Relatório para o cliente', 'O botão <b>Relatório para o cliente</b>, na aba Escala, monta um PDF com uma página de “como ler esta escala” (o que é DSR, folga, feriado e por que folgas ficam seguidas) e uma página por funcionário, com o calendário do mês, o motivo das folgas, os blocos de folgas seguidas e a conferência. Na janela de impressão, escolha “Salvar como PDF”.'],
-    ['Horário x jornada da escala', 'Na aba Equipe, abaixo do horário de cada pessoa, o app confere na hora se entrada, saída e intervalo dão a jornada da escala (8h na 5x2, 7h20 na 6x1, ou a do meio período escolhido). Se não batem, aparece o aviso com a saída certa — por exemplo, “horário dá 5h45/dia; a escala 5x2 é de 8h — para 8h, saída às 15:15”. O mesmo aviso aparece na auditoria e no Resumo.'],
-    ['Cadastre a equipe', 'Na aba <b>Equipe</b>, o jeito mais rápido é a planilha: clique em <b>Baixar planilha modelo</b>, preencha a aba <b>Equipe</b> (uma pessoa por linha: nome, cargo, turno, sexo, setor, entrada, saída, início do almoço, intervalo e escala) e, se quiser, a aba <b>Setores</b> (atividade, dias que funciona, mínimo por dia e almoço). Salve e clique em <b>Importar planilha</b> — aceita .xlsx e .csv. Também dá para copiar as linhas do Excel e colar em <b>Colar lista…</b>, adicionar uma a uma ou usar <b>Carregar exemplo</b> / <b>Exemplo de fazenda</b>.'],
-    ['Confira cada coluna', '<b>Setor</b>: preencha quando pessoas do mesmo setor não puderem folgar no mesmo dia (ex.: dois caixas). <b>Sexo</b>: define o mínimo de domingos de folga. <b>Turno</b>: só o rótulo do dia trabalhado (M, T, N, D). <b>Escala</b>: “auto” sugere pelo cargo; troque se precisar. <b>Folga semanal</b>: só na 6x1 — dia fixo ou variável.'],
-    ['Configure os setores', 'Logo abaixo da lista, em <b>Setores e atividades</b>, escolha a <b>atividade</b> de cada setor (leite, gado, café, lavoura, comércio, escritório, portaria…) e marque os <b>dias em que o setor funciona</b> — dia desmarcado vira folga fixa de todos. Informe o <b>mínimo de pessoas trabalhando por dia</b> para o app dizer se precisa contratar, e marque <b>“não fecha no almoço”</b> para o app intercalar o almoço da equipe. Na lista de funcionários, preencha entrada, saída e almoço de quem tiver horário próprio.'],
-    ['Escolha o mês e o ano', 'No topo da aba Equipe. Logo abaixo aparece o <b>regime da competência</b>: antes da EC 141, 1ª etapa (2 dias de repouso remunerado, 42h) ou 2ª etapa (40h). Se a vigência começar no meio do mês, o app mostra os dois períodos e troca as regras no dia certo.'],
-    ['Confira os feriados', 'Na aba <b>Feriados</b> os nacionais já vêm calculados. Carnaval e Corpus Christi vêm desmarcados (ponto facultativo). <b>Acrescente os feriados municipais e estaduais</b> — o app não tem como saber os da sua cidade.'],
-    ['Revise os parâmetros', 'Na aba <b>Parâmetros</b>: data de publicação da EC 141 (16/10/2026), se a convenção coletiva prevê regime compensatório (§ 2º), quantas pessoas do mesmo setor podem folgar juntas, conversão automática da 6x1, domingos de folga, feriados e tetos de horas. Cada campo explica a consequência.'],
-    ['Gere a escala', 'Clique em <b>Gerar escala</b>. A aba <b>Escala</b> mostra o mês dia a dia, com horas, folgas, domingos de folga e o status de cada pessoa.'],
-    ['Veja se precisa contratar', 'Na aba Escala, o cartão <b>Cobertura dos setores</b> mostra, para cada setor com mínimo definido, os dias em que falta gente (“falta gente em 4 de 5 semanas: até 2 dias por semana”) e simula novas contratações até achar <b>com quantos funcionários a escala fecha</b>.'],
-    ['Acompanhe a EC 141', 'A aba <b>Plano EC 141</b> se ajusta à data de hoje: antes de 16/12/2026 mostrava a preparação; com a 1ª etapa em vigor, mostra os passos até as 40h (16/12/2027) — volta para 8h por dia, convenção coletiva, escalas de dezembro/2027, contratos e ponto. Marque cada passo quando terminar. Para apagar tudo e começar de novo, use <b>Começar do zero</b> no Resumo ou em Parâmetros.'],
-    ['Abra a ficha de cada funcionário', '<b>Clique no nome</b> na grade da aba Escala. Abre uma ficha com nome, cargo, setor e escala, um <b>calendário do mês em quadradinhos</b> (segunda a domingo) mostrando trabalho, DSR, folgas e feriados, a contagem de repouso de cada semana e o texto <b>“Por que a escala ficou assim”</b>. Clique em um dia para ver o motivo dele. Use <b>Anterior / Próximo</b> (ou as setas do teclado) para passar de um funcionário a outro e <b>Imprimir / PDF</b> para gerar só a ficha — útil para entregar ao cliente ou ao colaborador.'],
-    ['Leia a auditoria', 'A aba <b>Auditoria</b> lista, por funcionário, cada <b>violação</b> (vermelho — corrija antes da folha) e cada <b>atenção</b> (amarelo — confira), com a base legal. Mostra também as folgas que o app deslocou para respeitar o setor.'],
-    ['Exporte e guarde', '<b>Exportar .xlsx</b> gera planilha com três abas (escala, auditoria e parâmetros). <b>Imprimir / PDF</b> para afixar. Em Parâmetros, <b>Salvar backup</b> leva equipe, feriados e histórico para outro computador.'],
-    ['Gere os meses em sequência', 'O app guarda cada mês gerado neste navegador e usa o mês anterior para emendar dias e domingos seguidos na virada. Gere outubro antes de novembro, e assim por diante.']
+    ['1. Visão geral', 'A primeira aba mostra o que precisa de ação: pessoas ativas no mês, quem trabalha hoje, setores abaixo do mínimo, pendências de revisão, prazo de divulgação, situação da CCT/ACT e próximas datas. Cada cartão tem um botão que leva à tela certa. <b>Usar demonstração</b> cria uma empresa separada, só com dados fictícios.'],
+    ['2. Setores', 'Crie os setores antes da equipe (o setor existe mesmo sem ninguém). Para cada um: <b>atividade</b>, <b>dias em que funciona</b> (dia desmarcado = folga fixa de todos), <b>mínimo de pessoas trabalhando</b> e se <b>não fecha no almoço</b>. Marcar domingo ou feriado como "funciona" não autoriza trabalho nesses dias: a autorização vem da lei, da CCT/ACT ou do MTE.'],
+    ['3. Equipe', 'Cadastre uma a uma, cole do Excel (<b>Colar lista</b>) ou use <b>Baixar planilha modelo</b> e <b>Importar planilha</b>. Só o nome é obrigatório; sexo, setor, escala, admissão/desligamento, horário e jornada (integral ou meio período) refinam a escala. Embaixo do horário, o app avisa se entrada, saída e intervalo não dão a jornada da escala.'],
+    ['4. Calendário', 'Os feriados nacionais vêm calculados. <b>Pontos facultativos</b> (Carnaval, Quarta de Cinzas, Corpus Christi) nunca entram sozinhos: viram feriado só com fundamento (lei local ou CCT). A Sexta-feira Santa fica pendente até o DP confirmar. Informe UF e município, acrescente feriados locais com fonte e registre fechamentos da empresa.'],
+    ['5. Regras/CCT', 'O DP cadastra a convenção ou o acordo coletivo (registro no Mediador, vigência, categoria, território, cláusulas) e só os parâmetros aprovados. Tudo entra "em revisão"; vale só depois de validado pelo DP com nome. Sem instrumento aplicável, registre isso. CCT vencida, em revisão, parcial ou em conflito nunca libera exceção. O plano da EC 141 fica nesta aba.'],
+    ['6. Gerar', 'Escolha mês e ano (aba Equipe ou barra do topo) e clique em <b>Gerar escala</b>. Equipes grandes mostram o progresso e podem ser canceladas sem perder a escala anterior. Cada geração cria uma <b>revisão em rascunho</b>.'],
+    ['7. Escala', 'Filtre por nome, setor, turno, situação e semana. A visão <b>operacional</b> mostra o que o gerente precisa; a visão <b>técnica (DP)</b> mostra sexo, horas em dobro e o texto dos achados. Clique no número do dia para ver <b>quem trabalha e quem descansa em cada setor</b>; clique numa célula para ver o motivo daquele dia; clique no nome para a ficha com calendário. No celular aparece a lista do dia.'],
+    ['8. Pendências', 'Lista, por pessoa, as <b>violações</b> (corrigir), <b>pendências de informação</b> (completar), <b>conflitos operacionais</b> (decidir) e <b>alertas</b>, cada um com o ID da regra e a base legal, mais as pendências gerais (calendário, CCT, mês anterior não revisado).'],
+    ['9. Ajustes e revisão', 'Troca manual só no rascunho, com motivo obrigatório; a escala é reauditada na hora. <b>Marcar como revisada</b> pede o nome do responsável e fica bloqueado enquanto houver violação, pendência, falta de cobertura, simulação ou escala desatualizada. Revisada não muda mais: para ajustar, use <b>Copiar como rascunho</b>. Depois, registre a data de divulgação.'],
+    ['10. Relatórios', 'A <b>central de impressão</b> tem seis modelos: mural da empresa, mural por setor, semanal detalhada, individual, lista diária e relatório restrito do DP. Cada página traz empresa, competência, revisão, emissão, legenda e paginação, em A4 retrato, A4 paisagem ou A3, colorido ou preto e branco. Mural e individual não mostram sexo, matrícula, motivos nem achados. Rascunho sai com marca d\'água. O histórico de revisões fica na mesma aba.'],
+    ['11. Exportar e guardar', '<b>Exportar .xlsx</b> gera escala, auditoria e parâmetros (marcado RASCUNHO enquanto não revisado); há versão anonimizada. Em Parâmetros, <b>Salvar backup</b> leva tudo para outro computador. Gere os meses em sequência: o mês anterior emenda dias e domingos seguidos.']
   ];
   var codigos = [
     ['M / T / N / D', 'dia trabalhado no turno indicado', 'pago normal'],

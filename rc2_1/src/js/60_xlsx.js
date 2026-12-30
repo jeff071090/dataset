@@ -210,7 +210,7 @@ function exportarXlsx(anonimo) {
   c1 = c1.concat([{ t: 'Horas normais', w: 14 }, { t: 'Horas feriado (dobro)', w: 20 },
                   { t: 'Total DSR', w: 11 }, { t: 'Total folgas', w: 13 },
                   { t: 'Máx. dias seguidos', w: 18 }, { t: 'Domingos de folga', w: 18 },
-                  { t: 'Mín. domingos exigido', w: 20 },
+                  { t: 'Maior seq. domingos trabalhados', w: 26 }, { t: 'Dias fora do contrato', w: 18 },
                   { t: 'Feriados a pagar em dobro', w: 24 }, { t: 'Status CLT / Compliance', w: 70 }]);
 
   var l1 = a.linhas.map(function (l, li) {
@@ -227,10 +227,10 @@ function exportarXlsx(anonimo) {
     var txt = (STATUS_ROTULO[l.status] || '') + (l.problemas.length
       ? ' — ' + l.problemas.map(function (p) { return rotuloGrau(p.grau).toUpperCase() + ' [' + p.regra + ']: ' + p.txt; }).join(' ')
       : ' — sem achados do auditor (não é certificação)');
-    lin.push({ v: Math.round(l.horasNormais * 100) / 100, s: 7 });
-    lin.push({ v: Math.round(l.horasDobro * 100) / 100, s: l.horasDobro ? 8 : 7 });
-    lin.push(l.escala === '12x36' ? '—' : l.totalDSR, l.totalFolgas, l.maxDias,
-             { v: l.domingosDeFolga, s: l.domingosDeFolga < l.minDomingos ? 4 : 2 }, l.minDomingos);
+    var RS = resumoLinha(l, a);   // mesma fonte da ficha, da grade e dos relatórios
+    lin.push({ v: RS.horasNormais, s: 7 });
+    lin.push({ v: RS.horasDobro, s: RS.horasDobro ? 8 : 7 });
+    lin.push(l.escala === '12x36' ? '—' : RS.dsr, RS.descansos, l.maxDias, RS.domingosFolga, RS.maxDomSeq, RS.fora);
     lin.push({ v: l.emDobro.length ? 'Dia(s) ' + l.emDobro.join(', ') : 'Nenhum', s: l.emDobro.length ? 4 : 2 });
     lin.push({ v: txt, s: grau });
     return lin;

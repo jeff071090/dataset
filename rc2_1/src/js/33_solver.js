@@ -26,6 +26,24 @@ function repousosLegaisSemana(ano, mes, dom, cfg) {
   if (f >= 1 && cfg.regimeCompensatorioCCT) return 1;
   return LEI.repousosPorSemana[f];
 }
+/**
+ * Repousos que a semana precisa para a pessoa: o mínimo legal de DSR e, se for
+ * maior, o necessário para não passar do limite semanal de horas com a jornada
+ * dela (ex.: antes de 16/12/2026, 8h × 6 dias = 48h > 44h → 2 repousos).
+ * A rotulagem DSR/F continua usando só o mínimo legal.
+ */
+function repousosNecessarios(it, ano, mes, dom, cfg) {
+  return Math.max(repousosLegaisSemana(ano, mes, dom, cfg), 7 - maxDiasPorHoras(it, ano, mes, dom, cfg));
+}
+/** Máximo de dias trabalhados na semana sem passar do limite semanal (44/42/40h) com a jornada da pessoa. */
+function maxDiasPorHoras(it, ano, mes, dom, cfg) {
+  if (it.escala === '12x36') return 7;
+  var n = it.r.codigos.length, i = Math.min(n, Math.max(1, dom)) - 1;
+  if (it.r.escalaDia[i] === '12x36') return 7;
+  var h = (it.horario && it.horario.liq) || jornadaDoDia(it.r.escalaDia[i], cfg, it.r.fases[i], cargaDe(it.f));
+  if (!(h > 0)) return 7;
+  return Math.min(7, Math.floor(LEI.limiteSemanal[faseNaData(ano, mes, Math.max(1, Math.min(n, dom)), cfg)] / h + 1e-6));
+}
 function limiteDiasSeguidos(cfg) { return cfg.modoSimulacao ? (+cfg.limiteDiasConsecutivos || LEI.maxDiasConsecutivos) : Math.min(+cfg.limiteDiasConsecutivos || 99, LEI.maxDiasConsecutivos); }
 
 /* ---------------------------------------------------- contexto do item */
@@ -43,77 +61,141 @@ function prepararItemSolver(it, ano, mes, feriados) {
 
 /* ---------------------------------------------------- custo */
 
-function custoLegalItem(it, ano, mes, cfg) {
-  var c = it.r.codigos, n = c.length, sv = it.sv, custo = 0;
-  var hist = sv.hist, nh = hist ? hist.length : 0;
-  // (a) repousos por semana, inclusive a que começa no mês anterior (com histórico)
+/** Dados fixos da competência para o custo legal (calculados uma vez por pessoa). */
+function cacheLegal(it, ano, mes, cfg) {
+  if (it.sv._cl) return it.sv._cl;
+  var n = it.r.codigos.length, hist = it.sv.hist, nh = hist ? hist.length : 0, sem = [], parcial = null;
   for (var seg = segundaDaSemana(ano, mes, 1); seg <= n; seg += 7) {
     var dom = seg + 6;
-    if (dom > n) {
-      // Semana termina no mês seguinte: prefere já cumprir os repousos aqui, para
-      // o mês seguinte não herdar uma semana impossível de fechar no setor.
-      var repP = 0;
-      for (var dp = seg; dp <= n; dp++) if (ehRepousoSemanal(c[dp - 1])) repP++;
-      var exigP = Math.min(repousosLegaisSemana(ano, mes, dom, cfg), n - seg + 1);
-      if (it.r.escalaDia[n - 1] !== '12x36' && repP < exigP) custo += (exigP - repP) * (exigP - repP) * PESO.INTERNA * 0.3;  // quadrático: distribui entre as pessoas
-      break;
+    if (dom > n) { parcial = { seg: seg, exig: Math.min(repousosNecessarios(it, ano, mes, dom, cfg), n - seg + 1) }; break; }
+    if (seg < 1 && !hist) {
+      // semana que começa no mês anterior sem histórico: só o limite de horas dentro do mês
+      var precisa = dom - maxDiasPorHoras(it, ano, mes, dom, cfg);
+      if (precisa > 0) sem.push({ seg: seg, dom: dom, ini: 1, exig: precisa, repH: 0, foraH: false, d12: false });
+      continue;
     }
-    if (seg < 1 && !hist) continue;             // sem histórico: o auditor marca pendência
-    var rep = 0, fora = false;
-    for (var d = seg; d <= dom; d++) {
-      var cod = d >= 1 ? c[d - 1] : hist[nh + d - 1];
-      if (ehAusenteCod(cod)) fora = true;
-      if (ehRepousoSemanal(cod)) rep++;
-    }
-    if (fora || it.r.escalaDia[Math.min(n, Math.max(1, dom)) - 1] === '12x36') continue;
-    var falta = repousosLegaisSemana(ano, mes, dom, cfg) - rep;
-    if (falta > 0) custo += falta * PESO.LEGAL;
+    var foraH = false, repH = 0;
+    for (var d = seg; d < 1; d++) { var ch = hist[nh + d - 1]; if (ehAusenteCod(ch)) foraH = true; if (ehRepousoSemanal(ch)) repH++; }
+    sem.push({ seg: seg, dom: dom, ini: Math.max(1, seg), exig: repousosNecessarios(it, ano, mes, dom, cfg), repH: repH, foraH: foraH,
+               d12: it.r.escalaDia[Math.min(n, Math.max(1, dom)) - 1] === '12x36' });
   }
-  // (b) dias seguidos, com o fim do mês anterior
-  var lim = limiteDiasSeguidos(cfg), run = 0;
+  var run = 0;
   if (hist) for (var h = nh - 1; h >= 0 && ehTrabalhoCod(hist[h]); h--) run++;
-  for (var i = 0; i < n; i++) {
-    if (ehTrabalhoCod(c[i])) { run++; if (run > lim) custo += PESO.LEGAL; } else run = 0;
-  }
-  // (c) domingos seguidos trabalhados, conforme o perfil
-  var k = maxDomingosPerfil(sv.perfil), peso = sv.perfil === 'demais' ? PESO.PREF : PESO.LEGAL, seq = 0;
+  var seqD = 0;
   if (hist) {
     var doms = [];
     for (var dh = 1; dh <= nh; dh++) if (new Date(ano, mes - 2, dh).getDay() === 0) doms.push(hist[dh - 1]);
-    for (var q = doms.length - 1; q >= 0 && ehTrabalhoCod(doms[q]); q--) seq++;
+    for (var q = doms.length - 1; q >= 0 && ehTrabalhoCod(doms[q]); q--) seqD++;
   }
-  for (var dd = 1; dd <= n; dd++) {
-    if (diaSemana(ano, mes, dd) !== 0) continue;
-    if (ehTrabalhoCod(c[dd - 1])) { seq++; if (seq > k) custo += peso; } else seq = 0;
+  var domIdx = [];
+  for (var dd = 1; dd <= n; dd++) if (diaSemana(ano, mes, dd) === 0) domIdx.push(dd - 1);
+  it.sv._cl = { sem: sem, parcial: parcial, run: run, seqD: seqD, domIdx: domIdx, lim: limiteDiasSeguidos(cfg),
+                k: maxDomingosPerfil(it.sv.perfil), peso: it.sv.perfil === 'demais' ? PESO.PREF : PESO.LEGAL };
+  return it.sv._cl;
+}
+
+function custoLegalItem(it, ano, mes, cfg) {
+  var c = it.r.codigos, n = c.length, sv = it.sv, custo = 0, K = cacheLegal(it, ano, mes, cfg);
+  // (a) repousos por semana, inclusive a que começa no mês anterior (com histórico)
+  for (var w = 0; w < K.sem.length; w++) {
+    var S = K.sem[w], rep = S.repH, fora = S.foraH;
+    for (var d = S.ini; d <= S.dom; d++) { var cod = c[d - 1]; if (cod === COD.FORA || cod === COD.AUSENTE) fora = true; else if (cod === COD.DSR || cod === COD.FOLGA_ESCALA) rep++; }
+    if (fora || S.d12) continue;
+    if (S.exig > rep) custo += (S.exig - rep) * PESO.LEGAL;
+  }
+  // Semana que termina no mês seguinte: prefere já cumprir os repousos aqui, para
+  // o mês seguinte não herdar uma semana impossível de fechar no setor.
+  if (K.parcial && it.r.escalaDia[n - 1] !== '12x36') {
+    var repP = 0;
+    for (var dp = K.parcial.seg; dp <= n; dp++) if (ehRepousoSemanal(c[dp - 1])) repP++;
+    if (repP < K.parcial.exig) custo += (K.parcial.exig - repP) * (K.parcial.exig - repP) * PESO.INTERNA * 0.3;  // quadrático: distribui entre as pessoas
+  }
+  // (b) dias seguidos, com o fim do mês anterior
+  var run = K.run, lim = K.lim;
+  for (var i = 0; i < n; i++) {
+    if (c[i] && !ehDescanso(c[i])) { run++; if (run > lim) custo += PESO.LEGAL; } else run = 0;
+  }
+  // (c) domingos seguidos trabalhados, conforme o perfil
+  var seq = K.seqD;
+  for (var q = 0; q < K.domIdx.length; q++) {
+    var cd = c[K.domIdx[q]];
+    if (cd && !ehDescanso(cd)) { seq++; if (seq > K.k) custo += K.peso; } else seq = 0;
   }
   // Projeção do mês seguinte: terminar o mês com a sequência de domingos no
   // limite obriga o 1º domingo do próximo mês a ser repouso — se a equipe
   // inteira terminar assim, o setor fica sem gente nesse domingo. Custo leve.
-  if (seq >= k && sv.perfil !== 'demais') custo += PESO.INTERNA * 0.4;
+  if (seq >= K.k && sv.perfil !== 'demais') custo += PESO.INTERNA * 0.4;
   // (d) trabalho em dia de fechamento do setor
-  for (var x = 0; x < n; x++) if (ehTrabalhoCod(c[x]) && sv.opera.length && !sv.opera[x]) custo += PESO.LEGAL;
+  if (sv.opera.length) for (var x = 0; x < n; x++) if (!sv.opera[x] && c[x] && !ehDescanso(c[x])) custo += PESO.LEGAL;
   return custo;
 }
 
+function custoSetorDia(g, d, regraSetor) {
+  if (!regraSetor || !g[0].sv.opera[d]) return 0;
+  var ativos = 0, trab = 0, trabAtivos = 0, custo = 0;
+  for (var q = 0; q < g.length; q++) {
+    var it = g[q], c = it.r.codigos[d], fx = it.r.escalaDia[d] === '5x2';
+    var t = !!c && !ehDescanso(c);
+    if (t) { trab++; if (!fx) trabAtivos++; }
+    if (!(c === COD.FORA || c === COD.AUSENTE || c === COD.FER || fx)) ativos++;
+  }
+  var folga = ativos - trabAtivos;
+  if (regraSetor.min && trab < regraSetor.min) custo += (regraSetor.min - trab) * PESO.COBERTURA;
+  if (folga > regraSetor.max) custo += (folga - regraSetor.max) * PESO.INTERNA;
+  return custo;
+}
 function custoSetor(g, ano, mes, cfg, regraSetor) {
   if (!regraSetor) return 0;
   var n = g[0].r.codigos.length, custo = 0;
+  for (var d = 0; d < n; d++) custo += custoSetorDia(g, d, regraSetor);
+  return custo;
+}
+
+/** Dias (índice) em que o setor tem custo (cobertura ou folgas demais). */
+function diasRuinsSetor(g, regraSetor) {
+  var out = {};
+  if (!regraSetor) return out;
+  var n = g[0].r.codigos.length;
   for (var d = 0; d < n; d++) {
     if (!g[0].sv.opera[d]) continue;
-    var ativos = 0, trab = 0;
-    g.forEach(function (it) {
-      var c = it.r.codigos[d];
-      if (ehTrabalhoCod(c)) trab++;
-      if (ehAusenteCod(c) || c === COD.FER || it.r.escalaDia[d] === '5x2') return;
-      ativos++;
-    });
-    var trabAtivos = 0;
-    g.forEach(function (it) { var c = it.r.codigos[d]; if (ehTrabalhoCod(c) && !(it.r.escalaDia[d] === '5x2')) trabAtivos++; });
-    var folga = ativos - trabAtivos;
-    if (regraSetor.min && trab < regraSetor.min) custo += (regraSetor.min - trab) * PESO.COBERTURA;
-    if (folga > regraSetor.max) custo += (folga - regraSetor.max) * PESO.INTERNA;
+    var trab = 0, ativos = 0, trabAtivos = 0;
+    for (var q = 0; q < g.length; q++) {
+      var it = g[q], c = it.r.codigos[d], t = ehTrabalhoCod(c), fx = it.r.escalaDia[d] === '5x2';
+      if (t) trab++;
+      if (t && !fx) trabAtivos++;
+      if (!(ehAusenteCod(c) || c === COD.FER || fx)) ativos++;
+    }
+    if ((regraSetor.min && trab < regraSetor.min) || (ativos - trabAtivos > regraSetor.max)) out[d] = true;
   }
-  return custo;
+  return out;
+}
+
+/**
+ * Avaliador incremental: guarda o custo legal de cada pessoa e, a cada
+ * movimento, recalcula só quem mudou (o custo legal de uma pessoa não
+ * depende das outras). O custo do setor é recalculado inteiro (barato).
+ */
+function avaliadorGrupo(g, ano, mes, cfg, regraSetor) {
+  var leg = g.map(function (it) { return custoLegalItem(it, ano, mes, cfg); });
+  var soma = leg.reduce(function (x, y) { return x + y; }, 0);
+  var n = g[0].r.codigos.length, sd = [], somaS = 0;
+  for (var d = 0; d < n; d++) { sd.push(custoSetorDia(g, d, regraSetor)); somaS += sd[d]; }
+  return {
+    total: function () { return soma + somaS; },
+    /** custo com as pessoas `idx` alteradas nos `dias`; devolve {custo, novos} sem gravar */
+    testar: function (idx, dias) {
+      var s2 = soma, novos = [], ns = [], s3 = somaS;
+      for (var q = 0; q < idx.length; q++) { var v = custoLegalItem(g[idx[q]], ano, mes, cfg); novos.push(v); s2 += v - leg[idx[q]]; }
+      for (var k = 0; k < dias.length; k++) { var vs = custoSetorDia(g, dias[k], regraSetor); ns.push(vs); s3 += vs - sd[dias[k]]; }
+      return { custo: s2 + s3, novos: novos, dias: dias, ns: ns };
+    },
+    aceitar: function (idx, novos, tt) {
+      for (var q = 0; q < idx.length; q++) { soma += novos[q] - leg[idx[q]]; leg[idx[q]] = novos[q]; }
+      for (var k = 0; k < tt.dias.length; k++) { somaS += tt.ns[k] - sd[tt.dias[k]]; sd[tt.dias[k]] = tt.ns[k]; }
+    },
+    ruim: function (d) { return sd[d] > 0; },
+    legal: function (i) { return leg[i]; }
+  };
 }
 
 function custoGrupo(g, ano, mes, cfg, regraSetor) {
@@ -143,7 +225,8 @@ function mesmaSemana(ano, mes, a, b) { return segundaDaSemana(ano, mes, a + 1) =
 /** O dia j pode voltar a ser de trabalho (não é feriado nem dia fechado). */
 function podeTrabalharCod(it, j) { return !it.sv.feriado[j] && (!it.sv.opera.length || it.sv.opera[j]); }
 function resolverGrupo(g, ano, mes, cfg, regraSetor, log) {
-  var custo = custoGrupo(g, ano, mes, cfg, regraSetor), n = g[0].r.codigos.length;
+  var AV = avaliadorGrupo(g, ano, mes, cfg, regraSetor);
+  var custo = AV.total(), n = g[0].r.codigos.length, tt;
   var inicial = custo;
   for (var rodada = 0; rodada < 4 && custo > 0; rodada++) {
     var melhorou = true, passos = 0;
@@ -157,19 +240,20 @@ function resolverGrupo(g, ano, mes, cfg, regraSetor, log) {
           for (var e = Math.max(0, d - 6); e <= Math.min(n - 1, d + 6); e++) {
             if (e === d || !mesmaSemana(ano, mes, d, e) || !podeRepousar(it, e)) continue;
             if (!(!it.sv.feriado[d] && (!it.sv.opera.length || it.sv.opera[d]))) continue;
+            if (AV.legal(a) === 0 && !AV.ruim(d) && !AV.ruim(e)) continue;   // poda: nada a melhorar
             var cd = it.r.codigos[d];
             it.r.codigos[d] = it.codTrab; it.r.codigos[e] = cd;
-            var c2 = custoGrupo(g, ano, mes, cfg, regraSetor);
-            if (c2 < custo) { custo = c2; melhorou = true; log.push({ it: it, de: d + 1, para: e + 1 }); break; }
+            tt = AV.testar([a], [d, e]); var c2 = tt.custo;
+            if (c2 < custo) { AV.aceitar([a], tt.novos, tt); custo = c2; melhorou = true; log.push({ it: it, de: d + 1, para: e + 1 }); break; }
             it.r.codigos[d] = cd; it.r.codigos[e] = it.codTrab;
           }
           // repouso que sobra na semana (o mínimo legal já está garantido,
           // inclusive com os dias do mês anterior) pode voltar a ser trabalho
-          if (!melhorou && ehRepousoSemanal(it.r.codigos[d]) && podeTrabalharCod(it, d)) {
+          if (!melhorou && ehRepousoSemanal(it.r.codigos[d]) && podeTrabalharCod(it, d) && (AV.legal(a) > 0 || AV.ruim(d))) {
             var cx = it.r.codigos[d];
             it.r.codigos[d] = it.codTrab;
-            var c5 = custoGrupo(g, ano, mes, cfg, regraSetor);
-            if (c5 < custo) { custo = c5; melhorou = true; log.push({ it: it, de: d + 1, para: 0 }); }
+            tt = AV.testar([a], [d]); var c5 = tt.custo;
+            if (c5 < custo) { AV.aceitar([a], tt.novos, tt); custo = c5; melhorou = true; log.push({ it: it, de: d + 1, para: 0 }); }
             else it.r.codigos[d] = cx;
           }
         }
@@ -184,10 +268,11 @@ function resolverGrupo(g, ano, mes, cfg, regraSetor, log) {
         if (it3.sv.fixo) continue;
         for (var d3 = Math.max(1, segF); d3 <= n; d3++) {
           if (!ehTrabalhoCod(it3.r.codigos[d3 - 1]) || it3.sv.feriado[d3 - 1]) continue;
+          if (AV.legal(a3) === 0 && !AV.ruim(d3 - 1)) continue;
           var antes3 = it3.r.codigos[d3 - 1];
           it3.r.codigos[d3 - 1] = COD.FOLGA_ESCALA;
-          var c6 = custoGrupo(g, ano, mes, cfg, regraSetor);
-          if (c6 < custo) { custo = c6; log.push({ it: it3, de: 0, para: d3 }); }
+          tt = AV.testar([a3], [d3 - 1]); var c6 = tt.custo;
+          if (c6 < custo) { AV.aceitar([a3], tt.novos, tt); custo = c6; log.push({ it: it3, de: 0, para: d3 }); }
           else it3.r.codigos[d3 - 1] = antes3;
         }
       }
@@ -204,10 +289,11 @@ function resolverGrupo(g, ano, mes, cfg, regraSetor, log) {
         if (it2.r.codigos[j] !== COD.FOLGA_COMP) return;
         for (var e2 = x.feriado; e2 < Math.min(n, x.feriado - 1 + janela); e2++) {
           if (e2 === j || !podeTrabalharCod(it2, j) || !ehTrabalhoCod(it2.r.codigos[e2]) || it2.sv.feriado[e2] || (it2.sv.opera.length && !it2.sv.opera[e2])) continue;
+          if (AV.legal(a2) === 0 && !AV.ruim(j) && !AV.ruim(e2)) continue;
           var antes = it2.r.codigos[e2];
           it2.r.codigos[j] = it2.codTrab; it2.r.codigos[e2] = COD.FOLGA_COMP;
-          var c4 = custoGrupo(g, ano, mes, cfg, regraSetor);
-          if (c4 < custo) { custo = c4; log.push({ it: it2, de: j + 1, para: e2 + 1 }); x.folga = e2 + 1; return; }
+          tt = AV.testar([a2], [j, e2]); var c4 = tt.custo;
+          if (c4 < custo) { AV.aceitar([a2], tt.novos, tt); custo = c4; log.push({ it: it2, de: j + 1, para: e2 + 1 }); x.folga = e2 + 1; return; }
           it2.r.codigos[j] = COD.FOLGA_COMP; it2.r.codigos[e2] = antes;
         }
       });
@@ -219,15 +305,19 @@ function resolverGrupo(g, ano, mes, cfg, regraSetor, log) {
       if (i === j) continue;
       var A = g[i], B = g[j];
       if (A.sv.fixo || B.sv.fixo) continue;
+      // poda: a troca entre duas pessoas só ajuda num dia ruim do setor
+      // ou para quem ainda tem custo legal
+      var algumLegal = AV.legal(i) > 0 || AV.legal(j) > 0;
       for (var dd = 0; dd < n && !trocou; dd++) {
         if (!podeTrabalhar(A, dd) || !podeRepousar(B, dd)) continue;
         for (var ee = Math.max(0, dd - 6); ee <= Math.min(n - 1, dd + 6) && !trocou; ee++) {
           if (ee === dd || !mesmaSemana(ano, mes, dd, ee) || !podeRepousar(A, ee) || !podeTrabalhar(B, ee)) continue;
+          if (!algumLegal && !AV.ruim(dd) && !AV.ruim(ee)) continue;
           var ca = A.r.codigos[dd], cb = B.r.codigos[ee];
           A.r.codigos[dd] = A.codTrab; A.r.codigos[ee] = ca;
           B.r.codigos[ee] = B.codTrab; B.r.codigos[dd] = cb;
-          var c3 = custoGrupo(g, ano, mes, cfg, regraSetor);
-          if (c3 < custo) { custo = c3; trocou = true; log.push({ it: A, de: dd + 1, para: ee + 1 }, { it: B, de: ee + 1, para: dd + 1 }); }
+          tt = AV.testar([i, j], [dd, ee]); var c3 = tt.custo;
+          if (c3 < custo) { AV.aceitar([i, j], tt.novos, tt); custo = c3; trocou = true; log.push({ it: A, de: dd + 1, para: ee + 1 }, { it: B, de: ee + 1, para: dd + 1 }); }
           else { A.r.codigos[dd] = ca; A.r.codigos[ee] = A.codTrab; B.r.codigos[ee] = cb; B.r.codigos[dd] = B.codTrab; }
         }
       }
@@ -369,15 +459,16 @@ function garantirLegal(it, ano, mes, cfg) {
   // repousos da semana
   for (var seg = segundaDaSemana(ano, mes, 1); seg <= n; seg += 7) {
     var dom = seg + 6;
-    if (dom > n || (seg < 1 && !hist)) continue;
+    if (dom > n) continue;
+    var semHist = seg < 1 && !hist;
     var rep = 0, fora = false, trab = [];
-    for (var q = seg; q <= dom; q++) {
+    for (var q = semHist ? 1 : seg; q <= dom; q++) {
       var cod = q >= 1 ? c[q - 1] : hist[nh + q - 1];
       if (ehAusenteCod(cod)) fora = true;
       if (ehRepousoSemanal(cod)) rep++;
       if (q >= 1 && ehTrabalhoCod(cod) && !it.sv.feriado[q - 1]) trab.push(q - 1);
     }
-    var falta = fora ? 0 : repousosLegaisSemana(ano, mes, dom, cfg) - rep;
+    var falta = fora ? 0 : (semHist ? dom - maxDiasPorHoras(it, ano, mes, dom, cfg) : repousosNecessarios(it, ano, mes, dom, cfg)) - rep;
     for (var z = 0; z < falta && trab.length; z++) { var e = trab.pop(); c[e] = COD.FOLGA_ESCALA; extra++; }
   }
   return extra;
@@ -412,7 +503,8 @@ function resolverCompetencia(itens, ano, mes, feriados, cfg) {
     if (!grupos[k]) { grupos[k] = []; ordem.push(k); }
     grupos[k].push(it);
   });
-  ordem.forEach(function (k) {
+  ordem.forEach(function (k, oi) {
+    if (typeof PROGRESSO === 'function' && PROGRESSO) PROGRESSO(0.05 + 0.8 * oi / ordem.length, 1, 'Resolvendo setor ' + (oi + 1) + ' de ' + ordem.length);
     var g = grupos[k], c = k.indexOf('__') === 0 ? null : configDoSetor(g[0].f.setor);
     var regraSetor = (g.length > 1 || (c && +c.min)) ? regraDoSetor(c, cfg) : null;
     aplicarPlanoDomingos(g, planejarDomingos(g, ano, mes, cfg, regraSetor), ano, mes);

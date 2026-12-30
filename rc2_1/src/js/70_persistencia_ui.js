@@ -75,7 +75,7 @@ function sanitizarSetores(s) {
   Object.keys(s).slice(0, 500).forEach(function (k) {
     var v = s[k]; if (!chaveSegura(k) || !ehObj(v)) return;
     var ab = Array.isArray(v.abertos) ? v.abertos.filter(function (w, i, a) { return [0, 1, 2, 3, 4, 5, 6].indexOf(w) !== -1 && a.indexOf(w) === i; }) : null;
-    out[sTxt(k).toLowerCase()] = { modelo: modeloSetor(v.modelo) ? v.modelo : '', dias: ['todos', 'segsab', 'segsex'].indexOf(v.dias) !== -1 ? v.dias : 'todos',
+    out[sTxt(k).toLowerCase()] = { nome: sTxt(v.nome || k, 60), modelo: modeloSetor(v.modelo) ? v.modelo : '', dias: ['todos', 'segsab', 'segsex'].indexOf(v.dias) !== -1 ? v.dias : 'todos',
       abertos: ab && ab.length ? ab : undefined, min: sNum(v.min, 0, 999, 0), intercalarAlmoco: !!v.intercalarAlmoco };
   });
   return out;
@@ -115,7 +115,18 @@ function validarEstado(d) {
   eq.forEach(function (f) { if (vistos[f.id]) f.id = novoId(); vistos[f.id] = true; });
   var est = {
     equipe: eq,
-    feriadosExtras: (Array.isArray(d.feriadosExtras) ? d.feriadosExtras : []).slice(0, LIM.feriados).map(function (x) { return ehObj(x) && sData(x.data) ? { data: sData(x.data), desc: sTxt(x.desc) } : null; }).filter(Boolean),
+    feriadosExtras: (Array.isArray(d.feriadosExtras) ? d.feriadosExtras : []).slice(0, LIM.feriados).map(function (x) {
+      return ehObj(x) && sData(x.data) ? { data: sData(x.data), desc: sTxt(x.desc), tipo: TIPO_FER[x.tipo] ? x.tipo : 'municipal', fonte: sTxt(x.fonte, 160),
+                                           situacao: x.situacao === 'pendente' ? 'pendente' : 'confirmado' } : null; }).filter(Boolean),
+    fechamentos: (Array.isArray(d.fechamentos) ? d.fechamentos : []).slice(0, LIM.feriados).map(function (x) {
+      return ehObj(x) && sData(x.data) ? { data: sData(x.data), desc: sTxt(x.desc, 80), motivo: sTxt(x.motivo, 160) } : null; }).filter(Boolean),
+    ferJustificativas: sanitizarMapaDatas(d.ferJustificativas, 160),
+    local: ehObj(d.local) ? { uf: sTxt(d.local.uf, 2).toUpperCase(), municipio: sTxt(d.local.municipio, 80), cnae: sTxt(d.local.cnae, 20), atividade: sTxt(d.local.atividade, 80),
+                              confirmados: sanitizarMapaDatas(d.local.confirmados, 0) } : { uf: '', municipio: '', cnae: '', atividade: '', confirmados: {} },
+    instrumentos: (Array.isArray(d.instrumentos) ? d.instrumentos : []).slice(0, 50).map(sanitizarInstrumento).filter(Boolean),
+    enquadramento: ehObj(d.enquadramento) ? { semInstrumento: !!d.enquadramento.semInstrumento, validador: sTxt(d.enquadramento.validador, 80),
+                                              validadoEm: sData(d.enquadramento.validadoEm) || '', nota: sTxt(d.enquadramento.nota, 300) } : { semInstrumento: false, validador: '', validadoEm: '', nota: '' },
+    revisoes: sanitizarRevisoes(d.revisoes, erros), demo: !!d.demo,
     ferDesmarcados: (Array.isArray(d.ferDesmarcados) ? d.ferDesmarcados : []).slice(0, LIM.feriados).map(sData).filter(Boolean),
     meses: sanitizarMeses(d.meses, erros), config: sanitizarConfig(d.config), setores: sanitizarSetores(d.setores), plano: {}
   };
@@ -141,7 +152,31 @@ function migrarIdsHistorico(est) {
     });
   });
 }
+/** {data: valor} — só datas válidas; valor texto (limite) ou true (limite 0). */
+function sanitizarMapaDatas(m, lim) {
+  var o = {};
+  if (!ehObj(m)) return o;
+  Object.keys(m).slice(0, 400).forEach(function (k) { var d = sData(k); if (d && chaveSegura(k)) o[d] = lim ? sTxt(m[k], lim) : !!m[k]; });
+  return o;
+}
+function sanitizarInstrumento(x) {
+  if (!ehObj(x)) return null;
+  var i = novoInstrumento({
+    id: sId(x.id), tipo: x.tipo, registro: sTxt(x.registro, 80), processo: sTxt(x.processo, 80), sindLaboral: sTxt(x.sindLaboral, 160), sindPatronal: sTxt(x.sindPatronal, 160),
+    territorio: sTxt(x.territorio, 200), categoria: sTxt(x.categoria, 120), ini: sData(x.ini) || '', fim: sData(x.fim) || '', dataBase: sTxt(x.dataBase, 10),
+    fonte: sTxt(x.fonte, 300), clausulas: sTxt(x.clausulas, 600), versao: sTxt(x.versao, 30), consultadoEm: sData(x.consultadoEm) || '',
+    status: x.status, validador: sTxt(x.validador, 80), validadoEm: sData(x.validadoEm) || '', paiId: sId(x.paiId) || '', fixture: !!x.fixture,
+    params: ehObj(x.params) ? { regimeCompensatorio: !!x.params.regimeCompensatorio, jornadaDiariaMax: sNum(x.params.jornadaDiariaMax, 0, 12, 0),
+      prazoDivulgacaoDias: sNum(x.params.prazoDivulgacaoDias, 0, 60, 0), domingoAutorizado: !!x.params.domingoAutorizado,
+      feriadoAutorizado: !!x.params.feriadoAutorizado, obs: sTxt(x.params.obs, 300) } : null
+  });
+  if (!i.id) i.id = novoId();
+  if (i.status === 'validado' && (!i.validador || !i.ini || !i.fim)) i.status = 'em_revisao';   // validação exige responsável e vigência
+  return i;
+}
 function aplicarEstado(est) {
+  ST.fechamentos = est.fechamentos || []; ST.ferJustificativas = est.ferJustificativas || {}; ST.local = est.local; ST.instrumentos = est.instrumentos || [];
+  ST.enquadramento = est.enquadramento; ST.revisoes = est.revisoes || {}; ST.demo = !!est.demo;
   ST.equipe = est.equipe; ST.feriadosExtras = est.feriadosExtras; ST.ferDesmarcados = est.ferDesmarcados;
   ST.meses = est.meses; ST.setores = est.setores; ST.plano = est.plano; ST.atual = null;
   Object.keys(CONFIG).forEach(function (k) { delete CONFIG[k]; });
@@ -154,7 +189,8 @@ function montarBackup() {
     exportadoEm: new Date().toISOString(),
     equipe: ST.equipe, feriadosExtras: ST.feriadosExtras,
     ferDesmarcados: ST.ferDesmarcados, meses: ST.meses, config: CONFIG,
-    setores: ST.setores, plano: ST.plano
+    setores: ST.setores, plano: ST.plano, fechamentos: ST.fechamentos, ferJustificativas: ST.ferJustificativas, local: ST.local,
+    instrumentos: ST.instrumentos, enquadramento: ST.enquadramento, revisoes: ST.revisoes, demo: !!ST.demo
   };
 }
 function baixarBackup() {
@@ -189,11 +225,8 @@ var ultimoErroSalvar = '';
 function salvar() {
   if (!EMPRESA.id) return;
   try {
-    localStorage.setItem(chaveEmpresa(EMPRESA.id), JSON.stringify({
-      versao: VERSAO, equipe: ST.equipe, feriadosExtras: ST.feriadosExtras,
-      ferDesmarcados: ST.ferDesmarcados, meses: ST.meses, config: CONFIG,
-      setores: ST.setores, plano: ST.plano
-    }));
+    var dados = montarBackup(); delete dados.app; delete dados.exportadoEm;
+    localStorage.setItem(chaveEmpresa(EMPRESA.id), JSON.stringify(dados));
     ultimoErroSalvar = '';
   } catch (e) {
     // Cota excedida ou armazenamento bloqueado: avisa, não perde em silêncio.
@@ -263,6 +296,13 @@ function irPara(nome) {
     el('#statusEscala').innerHTML = htmlStatusFaixa(ST.atual);
     if (nome === 'auditoria') desenharAuditoria();
   }
+  if (nome === 'regras') { desenharRegras(); desenharPlano(); }
+  if (nome === 'relatorios') { desenharRevisoes(); desenharCentralImpressao(); }
+  if (nome === 'setores') desenharSetores();
+  if (nome === 'resumo') desenharResumo();
+  desenharBarraComp();
+  var sec = el('#aba-' + nome), h2 = sec && sec.querySelector('h2');
+  if (h2) { h2.setAttribute('tabindex', '-1'); }
 }
 
 function proximaMatricula() {

@@ -116,6 +116,17 @@ var ST = {
   meses: {},            // 'YYYY-MM' -> [{matricula,nome,escala,folgaDiaSemana,codigos}]
   setores: {},          // chave do setor -> {modelo, dias, min}
   plano: {},            // id do passo do plano EC 141 -> true (feito)
+  ferJustificativas: {},// data de feriado nacional desmarcado -> justificativa (obrigatória)
+  fechamentos: [],      // {data, desc, motivo} — fechamento decidido pela empresa (não é repouso)
+  local: { uf: '', municipio: '', cnae: '', atividade: '', confirmados: {} },
+  instrumentos: [],     // CCT/ACT/aditivos (ver 26_instrumentos.js)
+  enquadramento: { semInstrumento: false, validador: '', validadoEm: '', nota: '' },
+  revisoes: {},         // 'YYYY-MM' -> [snapshot de cada revisão]
+  demo: false,          // empresa de demonstração (dados fictícios)
   atual: null           // resultado da última geração
 };
-
+function brIso(s) { s = String(s || ''); return s.length >= 10 ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : s; }
+/** Callback de progresso da geração (usado pelo worker). */
+var PROGRESSO = null;
+/** Elemento que tinha o foco antes de abrir um painel (para devolver ao fechar). */
+var ULTIMO_FOCO = null;

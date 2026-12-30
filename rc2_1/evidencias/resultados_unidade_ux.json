@@ -1,0 +1,76 @@
+{
+  "quando": "2026-12-30T23:05:08.421Z",
+  "node": "v22.24.0",
+  "resultados": [
+    {
+      "id": "U02",
+      "titulo": "Próximo mês reaproveita cadastro e histórico; nova revisão começa em rascunho",
+      "ok": true,
+      "esperado": "jan e fev em rascunho; fev usa os 3 cadastros e o histórico de jan",
+      "obtido": "jan=rascunho fev=rascunho hist=true"
+    },
+    {
+      "id": "U04",
+      "titulo": "Admitido em 23/01: FORA não vira descanso; grade, ficha e XLSX usam a mesma contagem",
+      "ok": true,
+      "esperado": "22 dias FORA; descansos só dentro de 23–31 (≤ 4); soma fecha com o contrato",
+      "obtido": "fora=22 RS={\"d\":3,\"t\":6,\"nc\":9,\"f\":22}"
+    },
+    {
+      "id": "U05",
+      "titulo": "CCT MT000067/2025 + aditivo valem em dez/2026; jan/2027 fica pendente sem novo instrumento",
+      "ok": true,
+      "esperado": "dez vigente (aditivo parcial não habilita exceção no mês inteiro); jan vencida, sem exceção, P07 pendente; histórico intacto",
+      "obtido": "dez=vigente/reg false jan=vencida/reg false/8 pend=P07,P07"
+    },
+    {
+      "id": "U06",
+      "titulo": "Dois instrumentos na mesma categoria = conflito; prazo de divulgação e vencimento 60/30/15/7",
+      "ok": true,
+      "esperado": "conflito; vigente vencendo em 11 dias (faixa de 15); divulgar até 19/02/2027 para março",
+      "obtido": "conf=conflito venc=11 prazo=2027-02-19"
+    },
+    {
+      "id": "U07",
+      "titulo": "Calendário 2027: 01/01 feriado; pontos facultativos nunca automáticos; Sexta-feira Santa pendente até o DP confirmar",
+      "ok": true,
+      "esperado": "01/01 ativo; carnaval e Corpus Christi (27/05) só como ponto facultativo; 26/03 pendente até confirmação",
+      "obtido": "jan=2027-01-01 fev= pf=2027-02-08,2027-02-09,2027-02-10,2027-05-27 pendMar=1→0 mar=2027-03-26"
+    },
+    {
+      "id": "U08",
+      "titulo": "Troca manual que tira repouso não pode ser marcada como revisada",
+      "ok": true,
+      "esperado": "edição registrada; revisão recusada",
+      "obtido": "edição=\"\" bloqueio=\"há violação\" revisar=\"há violação\" status=rascunho"
+    },
+    {
+      "id": "U09",
+      "titulo": "Mudar setor ou CCT depois de gerar marca desatualizada e bloqueia a revisão",
+      "ok": true,
+      "esperado": "desatualizada ao mudar o setor; volta ao desfazer; desatualizada ao cadastrar CCT",
+      "obtido": "s1=true volta=true s2=true"
+    },
+    {
+      "id": "U17",
+      "titulo": "Revisada vira imutável; nova geração cria rascunho; a anterior fica substituída e reabre igual",
+      "ok": true,
+      "esperado": "rev1 revisada → substituída; rev2 revisada; rev1 reabre igual e só leitura",
+      "obtido": "b0=\"\" r1=\"\" ed=\"revisão revisada é imutável — copie como rascunho para ajustar\" status=substituida,revisada reab=true"
+    },
+    {
+      "id": "U18",
+      "titulo": "Catálogo normativo tem data de corte e nenhum texto promete atualização automática",
+      "ok": true,
+      "esperado": "NORMAS_CORTE datado; sem promessa de atualização/garantia",
+      "obtido": "corte=2026-12-30 promessa=false (refs de rede no código: true, só fontes citadas)"
+    },
+    {
+      "id": "U20",
+      "titulo": "CCT vencida, em revisão, desconhecida ou de outra categoria: nenhuma exceção aplicada; antes/depois",
+      "ok": true,
+      "esperado": "só a validada e vigente no mês inteiro aplica regime e 8h24",
+      "obtido": "{\"desconhecida\":\"nao_informada/-/8\",\"em_revisao\":\"em_revisao/-/8\",\"vencida\":\"vencida/-/8\",\"parcial\":\"parcial/-/8\",\"validada\":\"vigente/REG/8.4\"}"
+    }
+  ]
+}

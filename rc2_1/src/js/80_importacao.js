@@ -342,7 +342,7 @@ function baixarModelo() {
   var valEq = function (fim) {
     return [
       { col: 2, ini: 2, fim: fim, lista: ref('Turno'), titulo: 'Turno', dica: 'Manhã, Tarde, Noite ou Dia todo.' },
-      { col: 3, ini: 2, fim: fim, lista: ref('Sexo'), titulo: 'Sexo', dica: 'Define o mínimo de domingos de folga.' },
+      { col: 3, ini: 2, fim: fim, lista: ref('Sexo'), titulo: 'Sexo', dica: 'Usado na regra de domingos (art. 386 da CLT para mulheres).' },
       { col: 8, ini: 2, fim: fim, lista: ref('Intervalo'), livre: true, titulo: 'Intervalo (min)', dica: 'Minutos de almoço ou pausa. Em branco = o do turno.' },
       { col: 9, ini: 2, fim: fim, lista: ref('Escala'), titulo: 'Escala', dica: 'auto = o app escolhe pelo setor ou cargo.' },
       { col: 10, ini: 2, fim: fim, lista: ref('Jornada'), titulo: 'Jornada', dica: 'Integral ou meio período (sem almoço).' },
@@ -380,7 +380,7 @@ function baixarModelo() {
     ['Nome', 'Obrigatório. Linhas sem nome são ignoradas, mesmo com as caixinhas preenchidas.'],
     ['Cargo', 'Livre. Com escala "auto", o app sugere a escala pela atividade do setor ou pelo cargo.'],
     ['Turno', 'Lista: Manhã, Tarde, Noite ou Dia todo. Define o horário padrão (aba Parâmetros do app) quando entrada e saída ficam em branco.'],
-    ['Sexo', 'Lista: Masculino ou Feminino. Define o mínimo de domingos de folga (mulher: 2 por mês, art. 386 da CLT).'],
+    ['Sexo', 'Lista: Masculino ou Feminino. Usado na regra de domingos: para mulheres, nunca dois domingos seguidos trabalhados (art. 386 da CLT). Não aparece nos murais.'],
     ['Setor', 'Pessoas com o mesmo setor não folgam no mesmo dia. Escreva o nome igual para todos do setor.'],
     ['Entrada / Saída', 'Horário, ex.: 07:00. Em branco = horário do turno. O app calcula as horas do dia por aqui: 07:00 às 13:00 sem almoço = 6h; com pausa de 15 min = 5h45 (o intervalo não conta como hora trabalhada).'],
     ['Início do almoço', 'Ex.: 12:00. Em branco = o app define (e intercala, se o setor não fecha no almoço).'],
@@ -448,10 +448,51 @@ function iniciar() {
   desenharAjuda();
   desenharPlano();
   desenharResumo();
-  el('#painelResumo').addEventListener('click', function (ev) {
-    if (ev.target.closest('[data-zerar]')) { comecarDoZero(); return; }
-    var b = ev.target.closest('[data-ir]');
-    if (b) irPara(b.dataset.ir);
+  desenharSetores(); desenharBarraComp();
+  // ações comuns a todas as telas
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t.closest('[data-zerar]')) { comecarDoZero(); return; }
+    if (t.closest('[data-demo]')) { usarDemonstracao(); return; }
+    if (t.closest('[data-gerar]')) { gerar(); return; }
+    var ds = t.closest('[data-dia-setor]'); if (ds) { abrirDiaSetores(+ds.dataset.diaSetor); return; }
+    var dm = t.closest('[data-dia-mob]'); if (dm) { DIA_MOBILE = +dm.dataset.diaMob; desenharListaMobile(); return; }
+    var b = t.closest('[data-ir]'); if (b) { irPara(b.dataset.ir); return; }
+    var rs = t.closest('[data-rm-setor]'); if (rs) { var e1 = removerSetor(rs.dataset.rmSetor); if (e1) aviso('Não removido: ' + e1 + '.', 'err'); desenharSetores(); return; }
+    var ar = t.closest('[data-abrir-rev]'); if (ar) { var pr = ar.dataset.abrirRev.split('|'), p2 = pr[0].split('-'); if (!abrirRevisao(+p2[0], +p2[1], +pr[1])) { aviso('Revisão não encontrada.', 'err'); return; } aposTrocarRevisao(); irPara('escala'); return; }
+    var rv = t.closest('[data-rev]'); if (rv) { acaoRevisao(rv.dataset.rev); return; }
+    var ins = t.closest('[data-instr]'); if (ins) { var e3 = acaoInstrumento(ins.dataset.instr, ins.dataset.id); if (e3) aviso(e3 + '.', 'err'); return; }
+    var en = t.closest('[data-enq]'); if (en) { acaoEnquadramento(en.dataset.enq); return; }
+    var im = t.closest('[data-imprimir]'); if (im) { imprimirModelo(im.dataset.imprimir); return; }
+  });
+  el('#btAddSetor').addEventListener('click', function () {
+    var e = criarSetor(el('#novoSetorNome').value);
+    if (e) { aviso('Setor não criado: ' + e + '.', 'err'); return; }
+    el('#novoSetorNome').value = ''; desenharSetores(); desenharEquipe(); aviso('Setor criado. Escolha a atividade para definir dias e mínimo.', 'ok');
+  });
+  el('#novoSetorNome').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') el('#btAddSetor').click(); });
+  el('#btCancelarGer').addEventListener('click', cancelarGeracao);
+  ['#fBusca', '#fSetor', '#fTurno', '#fStatus', '#fPeriodo', '#fVisao'].forEach(function (s) {
+    el(s).addEventListener(s === '#fBusca' ? 'input' : 'change', function () {
+      FILTRO = { busca: el('#fBusca').value, setor: el('#fSetor').value, turno: el('#fTurno').value, status: el('#fStatus').value, periodo: el('#fPeriodo').value, visao: el('#fVisao').value };
+      desenharGrade();
+    });
+  });
+  el('#aba-regras').addEventListener('change', function (ev) {
+    var t = ev.target, m = { rgCnae: 'cnae', rgAtiv: 'atividade', rgUF: 'uf', rgMun: 'municipio' }[t.id];
+    if (!m) return;
+    ST.local[m] = m === 'uf' ? sTxt(t.value, 2).toUpperCase() : sTxt(t.value, 80);
+    salvar(); desenharFeriados(); desenharRegras();
+  });
+  el('#grade').addEventListener('keydown', function (ev) {
+    var td = ev.target.closest && ev.target.closest('td[data-dia]'); if (!td) return;
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirDia(+td.dataset.lin, +td.dataset.dia); return; }
+    var mov = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[ev.key]; if (!mov) return;
+    ev.preventDefault();
+    var tr = td.parentNode, rows = Array.prototype.slice.call(tr.parentNode.children), ri = rows.indexOf(tr) + mov[0];
+    var cells = Array.prototype.slice.call(tr.querySelectorAll('td[data-dia]')), ci = cells.indexOf(td) + mov[1];
+    var alvo = rows[ri] ? rows[ri].querySelectorAll('td[data-dia]')[Math.max(0, ci)] : null;
+    if (alvo) alvo.focus();
   });
   el('#btZerar').addEventListener('click', comecarDoZero);
 
@@ -461,8 +502,8 @@ function iniciar() {
   });
 
   // período
-  el('#mes').addEventListener('change', function () { desenharFeriados(); desenharRegime(); desenharEquipe(); });
-  el('#ano').addEventListener('input', function () { desenharFeriados(); desenharRegime(); desenharEquipe(); });
+  el('#mes').addEventListener('change', function () { desenharFeriados(); desenharRegime(); desenharEquipe(); desenharBarraComp(); desenharResumo(); desenharRegras(); });
+  el('#ano').addEventListener('input', function () { desenharFeriados(); desenharRegime(); desenharEquipe(); desenharBarraComp(); desenharResumo(); desenharRegras(); });
   el('#btGerar').addEventListener('click', gerar);
 
   // equipe
@@ -533,27 +574,37 @@ function iniciar() {
     if (f) importarArquivo(f);
   });
 
-  // feriados
-  el('#listaFeriados').addEventListener('change', function (ev) {
-    var t = ev.target;
-    if (!t.dataset.fer) return;
-    var data = t.dataset.fer, certo = t.dataset.certo === '1';
-    if (certo) {
-      var p = ST.ferDesmarcados.indexOf(data);
-      if (t.checked && p !== -1) ST.ferDesmarcados.splice(p, 1);
-      if (!t.checked && p === -1) ST.ferDesmarcados.push(data);
-    } else {
-      var q = ST.ferDesmarcados.indexOf('+' + data);
-      if (t.checked && q === -1) ST.ferDesmarcados.push('+' + data);
-      if (!t.checked && q !== -1) ST.ferDesmarcados.splice(q, 1);
-    }
-    salvar(); desenharFeriados();
-  });
+  // feriados (tipos, justificativa, fechamento, confirmação do DP)
   el('#listaFeriados').addEventListener('click', function (ev) {
-    var d = ev.target.dataset.rmfer;
-    if (!d) return;
-    ST.feriadosExtras = ST.feriadosExtras.filter(function (f) { return f.data !== d; });
-    salvar(); desenharFeriados();
+    var t = ev.target.closest ? ev.target.closest('button') : ev.target; if (!t) return;
+    var ds = t.dataset, j;
+    if (ds.rmfer) ST.feriadosExtras = ST.feriadosExtras.filter(function (f) { return f.data !== ds.rmfer; });
+    else if (ds.rmfech) ST.fechamentos = (ST.fechamentos || []).filter(function (f) { return f.data !== ds.rmfech; });
+    else if (ds.ferOk) ST.feriadosExtras.forEach(function (f) { if (f.data === ds.ferOk) f.situacao = 'confirmado'; });
+    else if (ds.ferConfirmar) { ST.local.confirmados = ST.local.confirmados || {}; ST.local.confirmados[ds.ferConfirmar] = true; }
+    else if (ds.ferDesmarcar) {
+      j = prompt('Por que este feriado NÃO se aplica à empresa? (obrigatório — ex.: lei municipal não prevê; decisão do DP)');
+      if (!j || !String(j).trim()) { aviso('Sem justificativa o feriado continua aplicado.', 'err'); return; }
+      ST.ferJustificativas = ST.ferJustificativas || {}; ST.ferJustificativas[ds.ferDesmarcar] = sTxt(String(j).trim(), 160);
+      if (ST.ferDesmarcados.indexOf(ds.ferDesmarcar) === -1) ST.ferDesmarcados.push(ds.ferDesmarcar);
+    } else if (ds.ferReativar) {
+      ST.ferDesmarcados = ST.ferDesmarcados.filter(function (x) { return x !== ds.ferReativar; });
+      if (ST.ferJustificativas) delete ST.ferJustificativas[ds.ferReativar];
+    } else if (ds.ferRegistrar) {
+      j = prompt('Fundamento (lei municipal/estadual nº, ou cláusula da CCT/ACT) para tratar ' + ds.desc + ' como feriado:');
+      if (!j || !String(j).trim()) { aviso('Sem fundamento o ponto facultativo não é aplicado.', 'err'); return; }
+      ST.feriadosExtras.push({ data: ds.ferRegistrar, desc: ds.desc, tipo: /cct|act|cl[aá]usula|conven/i.test(j) ? 'cct' : 'municipal', fonte: sTxt(String(j).trim(), 160), situacao: 'confirmado' });
+    } else if (ds.ferFechar) {
+      j = prompt('Motivo do fechamento da empresa em ' + brIso(ds.ferFechar) + ' (ex.: decisão da diretoria):');
+      if (j === null) return;
+      ST.fechamentos = ST.fechamentos || [];
+      ST.fechamentos.push({ data: ds.ferFechar, desc: ds.desc, motivo: sTxt(String(j || 'decisão da empresa').trim(), 160) });
+    } else return;
+    salvar(); desenharFeriados(); if (typeof marcarDesatualizada === 'function') marcarDesatualizada();
+  });
+  ['locUF', 'locMun'].forEach(function (id) {
+    var e = el('#' + id); if (!e) return;
+    e.addEventListener('change', function () { ST.local.uf = sTxt(el('#locUF').value, 2).toUpperCase(); ST.local.municipio = sTxt(el('#locMun').value, 80); salvar(); desenharFeriados(); });
   });
   el('#btAddFer').addEventListener('click', function () {
     var data = el('#novoFerData').value;
@@ -562,8 +613,10 @@ function iniciar() {
     if (ST.feriadosExtras.some(function (f) { return f.data === data; })) {
       aviso('Esse feriado já está na lista.', 'err'); return;
     }
-    ST.feriadosExtras.push({ data: data, desc: desc || 'Feriado municipal/estadual' });
-    el('#novoFerData').value = ''; el('#novoFerDesc').value = '';
+    var tipo = el('#novoFerTipo').value, fonte = el('#novoFerFonte').value.trim(), sit = el('#novoFerSit').value;
+    if (sit === 'confirmado' && !fonte) { aviso('Informe a lei ou a cláusula para marcar como confirmado — ou cadastre como pendente.', 'err'); return; }
+    ST.feriadosExtras.push({ data: data, desc: desc || TIPO_FER[tipo] || 'Feriado local', tipo: tipo, fonte: sTxt(fonte, 160), situacao: sit === 'confirmado' ? 'confirmado' : 'pendente' });
+    el('#novoFerData').value = ''; el('#novoFerDesc').value = ''; el('#novoFerFonte').value = '';
     salvar(); desenharFeriados();
     var p = data.split('-');
     if (+p[1] !== +el('#mes').value || +p[0] !== +el('#ano').value) {
@@ -586,10 +639,11 @@ function iniciar() {
     var t = ev.target, k = t.dataset.setor;
     if (!k) return;
     if (t.dataset.campo === 'modelo') {
-      if (!t.value) delete ST.setores[k];
+      var c0 = ST.setores[k] || {};
+      if (!t.value) ST.setores[k] = { nome: c0.nome || nomeDoSetor(k), modelo: '', abertos: [1, 2, 3, 4, 5, 6, 0], min: 0 };
       else {
-        var m = modeloSetor(t.value), c = ST.setores[k] || {};
-        ST.setores[k] = { modelo: t.value, abertos: abertosDe(m.dias), min: c.min != null ? c.min : 1 };
+        var m = modeloSetor(t.value);
+        ST.setores[k] = { nome: c0.nome || nomeDoSetor(k), modelo: t.value, abertos: abertosDe(m.dias), min: c0.min ? c0.min : 1, intercalarAlmoco: !!c0.intercalarAlmoco };
       }
     } else if (t.dataset.dia && ST.setores[k]) {
       var w = +t.dataset.dia, ab = diasDoSetor(ST.setores[k]).slice(), pos = ab.indexOf(w);
@@ -605,7 +659,7 @@ function iniciar() {
     } else if (ST.setores[k]) {
       ST.setores[k][t.dataset.campo] = t.dataset.campo === 'min' ? Math.max(0, parseInt(t.value, 10) || 0) : t.value;
     }
-    salvar(); desenharEquipe();
+    salvar(); desenharEquipe(); desenharSetores();
     aviso('Setor atualizado. Gere a escala de novo para aplicar.');
   });
 
@@ -667,7 +721,7 @@ function iniciar() {
   // exportação
   el('#btXlsx').addEventListener('click', function () { exportarXlsx(false); });
   el('#btXlsxAnon').addEventListener('click', function () { exportarXlsx(true); });
-  el('#btImprimir').addEventListener('click', function () { window.print(); });
+  el('#btImprimir').addEventListener('click', function () { irPara('relatorios'); aviso('Escolha o modelo de impressão: a tela da escala não é impressa diretamente.'); });
 
   // ficha do funcionário: clique no nome abre o calendário
   el('#grade').addEventListener('click', function (ev) {
@@ -691,6 +745,7 @@ function iniciar() {
   });
   el('#btRelatorio').addEventListener('click', imprimirRelatorio);
   window.addEventListener('afterprint', function () { document.body.classList.remove('relatorio'); el('#relatorio').innerHTML = ''; });
+  window.addEventListener('afterprint', limparImpressao);
   el('#modalFunc').addEventListener('click', function (ev) {
     if (ev.target === el('#modalFunc')) { fecharFicha(); return; }
     var acao = ev.target.closest('[data-ficha]');

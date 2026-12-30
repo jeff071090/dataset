@@ -1,0 +1,30 @@
+[
+  {
+    "n": 5,
+    "ms": 81,
+    "respostaUIms": 15,
+    "overlay": true,
+    "violacoes": 0
+  },
+  {
+    "n": 20,
+    "ms": 110,
+    "respostaUIms": 0,
+    "overlay": true,
+    "violacoes": 0
+  },
+  {
+    "n": 80,
+    "ms": 316,
+    "respostaUIms": 0,
+    "overlay": true,
+    "violacoes": 0
+  },
+  {
+    "n": 150,
+    "ms": 669,
+    "respostaUIms": 1,
+    "overlay": true,
+    "violacoes": 0
+  }
+]

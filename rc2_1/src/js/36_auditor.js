@@ -300,6 +300,7 @@ function auditarCompetencia(res, ano, mes, cfg) {
   res.setores = auditarSetores(res, ano, mes, cfg);
   res.almocoTemporal = auditarAlmocoTemporal(res, ano, mes);
   res.linhas.forEach(function (l) { l.status = statusDaLinha(l); });
+  res.gerais = pendenciasGerais(ano, mes);
   res.status = statusGeral(res);
   return res;
 }
@@ -317,5 +318,6 @@ function statusGeral(res) {
   if (st.indexOf('violacao') !== -1) return 'violacao';
   if (st.indexOf('conflito') !== -1 || temFaltaMin) return 'conflito';
   if (st.indexOf('pendente') !== -1) return 'pendente';
+  if ((res.gerais || []).some(function (p) { return p.grau === 'pend'; })) return 'pendente';
   return 'apto';
 }

@@ -62,51 +62,56 @@ function desenharGrade() {
   el('#statusEscala').innerHTML = htmlStatusFaixa(a);
   el('#regimeEscala').textContent = 'Regime: ' + (a.regime || '');
 
-  var h = htmlGlossario(true) + '<div class="rolagem"><table><thead><tr>';
-  h += '<th class="fx">Funcionário</th><th>Escala</th><th>Sexo</th><th>Folga semanal</th>';
-  for (var d = 1; d <= a.dias; d++) {
+  preencherFiltros(a);
+  var dp = FILTRO.visao === 'dp', jan = diasDoFiltro(a);
+  var vis = a.linhas.map(function (l, i) { return linhaPassaFiltro(l) ? i : -1; }).filter(function (i) { return i >= 0; });
+  if (el('#fResumo')) el('#fResumo').textContent = 'Mostrando ' + vis.length + ' de ' + a.linhas.length + ' pessoa(s)' + (FILTRO.periodo !== 'mes' ? ', dias ' + jan.ini + ' a ' + jan.fim : '') + '.';
+  var h = htmlGlossario(true) + '<div class="rolagem"><table><caption class="sr-only">Escala de ' + MESES[a.mes - 1] + '/' + a.ano + '. Use Tab para chegar aos dias e Enter para ver o motivo.</caption><thead><tr>';
+  h += '<th class="fx" scope="col">Funcionário</th><th scope="col">Escala</th>' + (dp ? '<th scope="col">Sexo</th>' : '') + '<th scope="col">Folga semanal</th>';
+  for (var d = jan.ini; d <= jan.fim; d++) {
     var w = diaSemana(a.ano, a.mes, d);
     var ehFer = a.feriados.indexOf(fmtData(a.ano, a.mes, d)) !== -1;
     var cls = (w === 0 ? 'dom' : '') + (ehFer ? ' fer' : '');
     var tit = DS_CURTO[w] + (ehFer ? ' — ' + descricaoFeriado(fmtData(a.ano, a.mes, d)) : '');
     if (w === 1 && d > 1) cls += ' seg-ini';
-    h += '<th class="' + cls + '" title="' + esc(tit) + (w === 1 ? ' — começa uma nova semana (seg a dom)' : '') + '">' + d + '<br><span style="font-weight:400;font-size:10px;opacity:.8">' + DS_CURTO[w] + '</span></th>';
+    h += '<th scope="col" class="' + cls + '" title="' + esc(tit) + (w === 1 ? ' — começa uma nova semana (seg a dom)' : '') + ' — clique para ver o dia por setor"><button type="button" class="lnk-dia" data-dia-setor="' + d + '" aria-label="' + esc(DIAS_SEMANA[w] + ' ' + d + ': ver quem trabalha por setor') + '">' + d + '<br><span style="font-weight:400;font-size:10px;opacity:.8">' + DS_CURTO[w] + '</span></button></th>';
   }
-  h += '<th>Horas<br>normais</th><th>Horas<br>dobro</th><th>DSR</th><th>Folgas</th>'
-     + '<th>Máx.<br>dias</th><th>Dom. de<br>folga</th><th>Status CLT / Compliance</th></tr></thead><tbody>';
+  h += '<th>Horas<br>normais</th>' + (dp ? '<th>Horas<br>dobro</th>' : '') + '<th>DSR</th><th>Folgas</th>'
+     + (dp ? '<th>Máx.<br>dias</th>' : '') + '<th>Dom. de<br>folga</th><th>' + (dp ? 'Status CLT / Compliance' : 'Situação') + '</th></tr></thead><tbody>';
 
-  a.linhas.forEach(function (l, idx) {
+  if (!vis.length) h += '<tr><td colspan="40" class="vazio">Nenhuma pessoa com esses filtros.</td></tr>';
+  vis.forEach(function (idx) { var l = a.linhas[idx];
     h += '<tr><td class="fx"><button type="button" class="lnk-func" data-func="' + idx + '" title="Ver calendário e motivo das folgas">'
        + esc(l.nome) + '<span class="dica naoimprime">ver calendário &rsaquo;</span></button><span style="font-size:10.5px;color:var(--tinta-fraca)">'
        + esc(l.cargo || '') + (l.setor ? ' &middot; setor ' + esc(l.setor) : '') + '</span></td>';
     h += '<td>' + esc(rotuloEscalaLinha(l)) + '</td>';
-    h += '<td title="' + SEXOS[l.sexo] + '">' + l.sexo + '</td>';
+    if (dp) h += '<td title="' + SEXOS[l.sexo] + '">' + l.sexo + '</td>';
     h += '<td>' + rotuloFolgaLinha(l) + '</td>';
     var dcp = diasComProblema(l);
-    for (var d2 = 0; d2 < l.codigos.length; d2++) {
+    for (var d2 = jan.ini - 1; d2 < jan.fim; d2++) {
       var w2 = diaSemana(a.ano, a.mes, d2 + 1);
       var pbD = dcp[d2 + 1];
-      h += '<td data-lin="' + idx + '" data-dia="' + (d2 + 1) + '" class="' + (w2 === 0 ? 'dom' : '') + (w2 === 1 && d2 > 0 ? ' seg-ini' : '') + '" title="' + esc((pbD ? pbD.txt.join('\n') + '\n\n' : '') + motivoDoDia(l, d2, a)) + '"><span class="cod ' + classeCod(l.codigos[d2]) + (pbD ? ' prob-' + pbD.grau : '') + '">'
+      h += '<td tabindex="0" aria-label="' + esc(l.nome + ', dia ' + (d2 + 1) + ': ' + ((ROTULO_COD[l.codigos[d2]] || [l.codigos[d2]])[0])) + '" data-lin="' + idx + '" data-dia="' + (d2 + 1) + '" class="' + (w2 === 0 ? 'dom' : '') + (w2 === 1 && d2 > 0 ? ' seg-ini' : '') + '" title="' + esc((pbD ? pbD.txt.join('\n') + '\n\n' : '') + motivoDoDia(l, d2, a)) + '"><span class="cod ' + classeCod(l.codigos[d2]) + (pbD ? ' prob-' + pbD.grau : '') + '">'
          + (l.codigos[d2] === COD.FORA ? '—' : l.codigos[d2]) + '</span></td>';
     }
-    h += '<td class="tot">' + n2(l.horasNormais) + '</td>';
-    h += '<td class="tot">' + (l.horasDobro ? n2(l.horasDobro) : '—') + '</td>';
+    var RSg = resumoLinha(l, a);
+    h += '<td class="tot">' + n2(RSg.horasNormais) + '</td>';
+    if (dp) h += '<td class="tot">' + (RSg.horasDobro ? n2(RSg.horasDobro) : '—') + '</td>';
     // Na 12x36 o descanso semanal está embutido nas 36h (art. 59-A, p. único,
     // da CLT) e as folgas são marcadas como F — mostrar "DSR 0" aqui daria a
     // impressão falsa de que a pessoa ficou sem repouso semanal.
     h += '<td class="tot"' + (l.escala === '12x36'
         ? ' title="Na 12x36 o repouso semanal está embutido nas 36h de descanso — ver coluna Folgas">&mdash;'
-        : '>' + l.totalDSR) + '</td>';
-    h += '<td class="tot">' + l.totalFolgas + '</td>';
-    h += '<td class="tot">' + l.maxDias + '</td>';
-    h += '<td class="tot' + (l.domingosDeFolga < l.minDomingos ? ' st-vi' : '') + '"'
-       + ' title="mínimo exigido: ' + l.minDomingos + '">'
-       + l.domingosDeFolga + ' / ' + l.minDomingos + '</td>';
+        : '>' + RSg.dsr) + '</td>';
+    h += '<td class="tot">' + RSg.descansos + '</td>';
+    if (dp) h += '<td class="tot">' + l.maxDias + '</td>';
+    h += '<td class="tot" title="maior sequência de domingos trabalhados: ' + RSg.maxDomSeq + '">' + RSg.domingosFolga + '</td>';
 
     var grau = 'ok', txt = 'OK — nenhuma violação detectada';
     if (l.problemas.length) {
       grau = { violacao: 'vi', pendente: 'pend', conflito: 'op' }[l.status] || 'al';
-      txt = l.problemas.map(function (p) { return rotuloGrau(p.grau).toUpperCase() + ' [' + (p.regra || '') + ']: ' + p.txt; }).join(' ');
+      txt = dp ? l.problemas.map(function (p) { return rotuloGrau(p.grau).toUpperCase() + ' [' + (p.regra || '') + ']: ' + p.txt; }).join(' ')
+               : l.problemas.length + ' item(ns) para o DP revisar — veja Pendências';
     }
     h += '<td class="status st-' + grau + '">' + esc(txt) + '</td></tr>';
   });
@@ -136,6 +141,8 @@ function desenharGrade() {
     + '<h2 style="margin-top:0">Cobertura dos setores — precisa contratar?</h2>' + hc + '</div>' : '';
   // o cartão só aparece se houver o que mostrar
   el('#coberturaEscala').hidden = !hc;
+  desenharBarraRev();
+  desenharListaMobile();
 }
 
 /* ----------------------------------------- explicação das folgas e do DSR */
@@ -151,7 +158,7 @@ function semanaDoDia(a, d) {
 function repousosExigidos(l, iniDia) {
   var i = Math.max(0, iniDia - 1), dom = Math.min(l.fases.length, iniDia + 6) - 1;
   if (l.escalaDia[i] === '12x36') return null;
-  return l.fases[dom] >= 1 ? (CONFIG.regimeCompensatorioCCT ? 1 : 2) : 1;
+  return l.fases[dom] >= 1 ? (regimeCompAtivo() ? 1 : 2) : 1;
 }
 
 /** Por que este dia tem este código — texto para o usuário (tooltip e explicação). */
@@ -183,8 +190,7 @@ function motivoDoDia(l, i, a) {
                                       : 'sábado — folga de compensação: as 44h da semana já foram cumpridas de segunda a sexta, por isso não é DSR.';
     else por = 'folga.';
   } else if (w === 0) {
-    por = 'domingo de folga do rodízio — cada pessoa folga ao menos ' + l.minDomingos + ' domingo(s) no mês ('
-        + (l.sexo === 'F' ? 'mulher: art. 386 da CLT' : 'homem: parâmetro do escritório') + ').';
+    por = 'domingo de folga do rodízio — ' + textoRegraDominical(l) + '.';
   } else if (esc2 === '5x2r' && l.folgasFixas && l.folgasFixas.indexOf(w) !== -1) {
     por = 'folga fixa do setor — o setor ' + l.setor + ' não funciona às ' + DIAS_SEMANA[w] + 's.';
   } else if (esc2 === '5x2r' && l.folgaRot === w) {
@@ -227,7 +233,7 @@ function desenharExplicacao(a) {
        + (temAntes && dP ? 'Na semana em que a emenda começa a valer (' + ddmm(semanaDoDia({ ano: dP.fase1.getFullYear(), mes: dP.fase1.getMonth() + 1 }, dP.fase1.getDate()).seg)
           + ' a ' + ddmm(semanaDoDia({ ano: dP.fase1.getFullYear(), mes: dP.fase1.getMonth() + 1 }, dP.fase1.getDate()).dom)
           + ') o app já exige os 2 dias de repouso remunerado, porque a semana termina na vigência — é a leitura mais segura. ' : '')
-       + (CONFIG.regimeCompensatorioCCT ? 'Como você marcou <b>regime compensatório por CCT/ACT</b> (§ 2º), basta 1 repouso em cada semana, desde que a média do mês seja de 2 por semana.' : '')
+       + (regimeCompAtivo() ? 'Como você marcou <b>regime compensatório por CCT/ACT</b> (§ 2º), basta 1 repouso em cada semana, desde que a média do mês seja de 2 por semana.' : '')
        + '</p>';
   }
   h += '<p><b>Por que aparecem dois DSR seguidos (ou até três dias de folga em sequência)?</b> Acontece quando o domingo de folga '
@@ -407,8 +413,8 @@ function porqueDaEscala(l, a) {
       + (l.plantoesSuprimidos && l.plantoesSuprimidos.length ? ' Plantão retirado no(s) dia(s) ' + l.plantoesSuprimidos.join(', ') + ' para não passar do teto.' : ''));
   }
   if (l.escala !== '5x2' && l.escala !== '12x36') {
-    it.push('<b>Domingos de folga:</b> ' + (domFolga.length ? 'dia(s) ' + domFolga.join(', ') : 'nenhum') + ' — mínimo de ' + l.minDomingos + ' no mês para '
-      + (l.sexo === 'F' ? 'mulher (art. 386 da CLT, revezamento quinzenal)' : 'homem (parâmetro do escritório)') + '.');
+    it.push('<b>Domingos de folga:</b> ' + (domFolga.length ? 'dia(s) ' + domFolga.join(', ') : 'nenhum') + ' — ' + textoRegraDominical(l)
+      + '. A sequência é conferida junto com os domingos do mês anterior.');
   }
   if (l.compensados && l.compensados.length) {
     it.push('<b>Feriados trabalhados e compensados:</b> ' + l.compensados.map(function (c) { return 'dia ' + c.feriado + ' → folga no dia ' + c.folga; }).join('; ') + ' (pago simples).');
@@ -430,7 +436,7 @@ function porqueDaEscala(l, a) {
     if (l.contrato && l.contrato.parcial) {
       it.push('<b>Contrato no meio do mês:</b> ' + (l.contrato.ini > 1 ? 'admissão em ' + diaCurto(a.ano, a.mes, l.contrato.ini) : '')
         + (l.contrato.ini > 1 && l.contrato.fim < a.dias ? '; ' : '') + (l.contrato.fim < a.dias ? 'desligamento em ' + diaCurto(a.ano, a.mes, l.contrato.fim) : '')
-        + '. Os dias fora do contrato aparecem como "—" e não contam; o mínimo de domingos de folga fica proporcional (' + l.minDomingos + ').');
+        + '. Os dias fora do contrato aparecem como "—" (não aplicável) e não contam como descanso.');
     }
     if (l.excedente12x36 > 0.01) {
       it.push('<b>12x36 acima da média:</b> ' + fmtHoras(l.excedente12x36) + ' além do limite do mês. Pelo Decreto 13.173/2026, compense com folga ou pague como hora extra, conforme a convenção ou acordo coletivo.');
@@ -443,7 +449,7 @@ function porqueDaEscala(l, a) {
     it.push('<b>Regra de repouso do mês:</b> '
       + (temAntes ? '1 DSR por semana antes da EC 141' : '')
       + (temAntes && temDepois ? '; ' : '')
-      + (temDepois ? (CONFIG.regimeCompensatorioCCT ? 'na vigência, ao menos 1 DSR por semana e média de 2 (regime compensatório da CCT/ACT, § 2º)' : '2 DSR por semana na vigência da EC 141 (art. 7º, XV)') : '')
+      + (temDepois ? (regimeCompAtivo() ? 'na vigência, ao menos 1 DSR por semana e média de 2 (regime compensatório da CCT/ACT, § 2º)' : '2 DSR por semana na vigência da EC 141 (art. 7º, XV)') : '')
       + '. A semana é contada de segunda a domingo — veja a coluna da direita do calendário.');
   }
   return it;
@@ -496,6 +502,15 @@ function descreverFolgas(x) {
   if (x.folgasFixas && x.folgasFixas.length) return 'folga fixa do setor: ' + listaDias(x.folgasFixas) + (x.folgaRot != null ? ' + ' + DIAS_SEMANA[x.folgaRot] : '');
   if (x.parFolga) return DIAS_SEMANA[x.parFolga[0]] + ' e ' + DIAS_SEMANA[x.parFolga[1]];
   return 'rodízio';
+}
+/** Regime compensatório EFETIVO da escala aberta (só com instrumento validado). */
+function regimeCompAtivo() { return !!(ST.atual && ST.atual.coletivo && ST.atual.coletivo.regimeCompensatorioCCT); }
+/** Regra dominical aplicável à pessoa, derivada do catálogo (R04/R05/R06). */
+function textoRegraDominical(l) {
+  var p = l.perfil || perfilDominical(l), id = p === 'mulher' ? 'R04' : p === 'comercio' ? 'R05' : p === 'demais' ? 'R06' : '';
+  if (!id) return 'sexo não informado: aplica-se a regra mais protetiva (' + regra('R04').v + ') até o DP confirmar';
+  var R = regra(id);
+  return R.t.replace('Domingo — ', '') + ': ' + R.v + ' (' + R.ref + ')';
 }
 function domingosDeFolgaDe(x, a) {
   var o = []; for (var d = 1; d <= a.dias; d++) if (diaSemana(a.ano, a.mes, d) === 0 && ehDescanso(x.codigos[d - 1]) && x.codigos[d - 1] !== COD.FORA) o.push(d);
@@ -590,12 +605,17 @@ function abrirDia(idx, d) {
   h += htmlEdicaoDia(idx, d);
   h += '</div>';
   var p = el('#painelDia');
-  p.innerHTML = h; p.classList.add('aberto'); p.setAttribute('aria-hidden', 'false');
+  if (!p.classList.contains('aberto')) ULTIMO_FOCO = document.activeElement;
+  p.innerHTML = h; p.classList.add('aberto'); p.setAttribute('aria-hidden', 'false'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'pdTitulo');
   var bt = p.querySelector('[data-fechar-dia]'); if (bt) bt.focus();
 }
 function fecharDia() {
   var p = el('#painelDia');
+  if (!p) return;
+  var estava = p.classList.contains('aberto');
   p.classList.remove('aberto'); p.setAttribute('aria-hidden', 'true');
+  if (estava && ULTIMO_FOCO && ULTIMO_FOCO.focus && document.body.contains(ULTIMO_FOCO)) ULTIMO_FOCO.focus();
+  ULTIMO_FOCO = null;
 }
 
 /** Relatório para o cliente: como ler + uma página por funcionário. */
@@ -610,8 +630,9 @@ function imprimirRelatorio() {
     + '<li><b>A semana vai de segunda a domingo.</b> Cada semana tem os seus dias de descanso.</li>'
     + '<li><b>A partir de 16/12/2026 (EC 141) são 2 DSR por semana</b>, um deles de preferência no domingo. Eles podem ser seguidos ou separados.</li>'
     + '<li><b>Folgas seguidas (2 ou 3 dias):</b> acontecem quando o domingo de folga fecha uma semana e os dias de folga da pessoa caem no começo da semana seguinte. São descansos de semanas diferentes — a pessoa não perde nada.</li>'
-    + '<li><b>Colegas do mesmo setor folgam em dias diferentes</b> para o setor nunca ficar vazio. Por isso um pode ter folgas seguidas e o outro não.</li>'
-    + '<li><b>Domingo de folga se reveza:</b> mulheres folgam pelo menos 2 domingos por mês (art. 386 da CLT).</li>'
+    + '<li><b>Colegas do mesmo setor:</b> o app tenta distribuir as folgas em dias diferentes, conforme o limite da empresa. Quando não é possível, o dia aparece como conflito na conferência — não há promessa de que nunca coincidam.</li>'
+    + '<li><b>Domingos:</b> ' + esc(regra('R04').v) + ' (' + esc(regra('R04').ref) + '). Comércio: ' + esc(regra('R05').v) + '. Demais atividades: ' + esc(regra('R06').v) + '.</li>'
+    + '<li><b>Esta escala é uma proposta de planejamento</b> para revisão do DP. Não é registro de ponto nem certificado de conformidade.</li>'
     + '<li><b>Feriado trabalhado:</b> ou ganha uma folga compensatória, ou é pago em dobro' + (CONFIG.politicaFeriado === 'dobro' ? ' — nesta empresa a escolha é pagar em dobro.' : '.') + '</li>'
     + '</ul></div></div>';
   a.linhas.forEach(function (l, i) { h += '<div class="rel-pag">' + htmlFicha(i, true) + '</div>'; });
@@ -623,8 +644,7 @@ function imprimirRelatorio() {
 /** Ficha completa de um funcionário (tela e relatório para o cliente). */
 function htmlFicha(idx, paraRelatorio) {
   var a = ST.atual, l = a.linhas[idx];
-  var trab = 0, folgas = 0, dsr = 0;
-  l.codigos.forEach(function (c) { if (!ehDescanso(c)) trab++; else { folgas++; if (c === COD.DSR) dsr++; } });
+  var RS = resumoLinha(l, a), trab = RS.trabalho, folgas = RS.descansos, dsr = RS.dsr;
   var grau = 'ok', stTxt = 'Nenhuma violação detectada';
   if (l.problemas.length) {
     grau = { violacao: 'vi', pendente: 'pend', conflito: 'op' }[l.status] || 'al';
@@ -646,11 +666,15 @@ function htmlFicha(idx, paraRelatorio) {
 
   h += '<div class="ficha-num">'
     + '<span class="chip"><b>' + trab + '</b>&nbsp;dias trabalhados<span class="op"></span></span>'
-    + '<span class="chip"><b>' + n2(l.horasNormais) + 'h</b>&nbsp;normais<span class="op"></span></span>'
-    + (l.horasDobro ? '<span class="chip"><b>' + n2(l.horasDobro) + 'h</b>&nbsp;em dobro<span class="op"></span></span>' : '')
+    + '<span class="chip"><b>' + n2(RS.horasNormais) + 'h</b>&nbsp;programadas<span class="op"></span></span>'
+    + (RS.horasDobro ? '<span class="chip"><b>' + n2(RS.horasDobro) + 'h</b>&nbsp;em dobro<span class="op"></span></span>' : '')
     + '<span class="chip"><b>' + dsr + '</b>&nbsp;DSR<span class="op"></span></span>'
-    + '<span class="chip"><b>' + folgas + '</b>&nbsp;dias de descanso no total<span class="op"></span></span>'
-    + '<span class="chip"><b>' + l.domingosDeFolga + '/' + l.minDomingos + '</b>&nbsp;domingos de folga<span class="op"></span></span>'
+    + (RS.folga ? '<span class="chip"><b>' + RS.folga + '</b>&nbsp;folga(s) da escala<span class="op"></span></span>' : '')
+    + (RS.folgaComp ? '<span class="chip"><b>' + RS.folgaComp + '</b>&nbsp;folga(s) compensatória(s)<span class="op"></span></span>' : '')
+    + (RS.feriadoNaoTrab ? '<span class="chip"><b>' + RS.feriadoNaoTrab + '</b>&nbsp;feriado(s) não trabalhado(s)<span class="op"></span></span>' : '')
+    + (RS.ausente ? '<span class="chip"><b>' + RS.ausente + '</b>&nbsp;dia(s) de ausência<span class="op"></span></span>' : '')
+    + (RS.fora ? '<span class="chip"><b>' + RS.fora + '</b>&nbsp;dia(s) fora do contrato (não aplicável)<span class="op"></span></span>' : '')
+    + '<span class="chip"><b>' + RS.domingosFolga + '</b>&nbsp;domingo(s) de folga<span class="op"></span></span>'
     + '<span class="chip st-' + grau + '" style="border-color:transparent"><b>' + stTxt + '</b><span class="op"></span></span></div>';
 
   // ---- calendário (seg–dom, como o app conta a semana)
@@ -883,16 +907,26 @@ function desenharPlano() {
   }).join('');
 }
 
-function desenharSetores() {
+function nomeDoSetor(k) {
+  var c = ST.setores[k]; if (c && c.nome) return c.nome;
+  var f = ST.equipe.filter(function (x) { return chaveSetor(x.setor) === k; })[0];
+  return f ? String(f.setor).trim() : k;
+}
+/** Setores = cadastrados (mesmo sem ninguém) + os que aparecem na equipe. */
+function listaSetores() {
   var grupos = {}, ordem = [];
+  Object.keys(ST.setores).forEach(function (k) { grupos[k] = { nome: nomeDoSetor(k), n: 0 }; ordem.push(k); });
   ST.equipe.forEach(function (f) {
-    var k = chaveSetor(f.setor);
-    if (!k) return;
+    var k = chaveSetor(f.setor); if (!k) return;
     if (!grupos[k]) { grupos[k] = { nome: String(f.setor).trim(), n: 0 }; ordem.push(k); }
     grupos[k].n++;
   });
-  el('#cartaoSetores').hidden = !ordem.length;
-  if (!ordem.length) return;
+  ordem.sort(function (x, y) { return grupos[x].nome.localeCompare(grupos[y].nome, 'pt-BR'); });
+  return { grupos: grupos, ordem: ordem };
+}
+function desenharSetores() {
+  var LS = listaSetores(), grupos = LS.grupos, ordem = LS.ordem;
+  if (!ordem.length) { el('#tbSetores tbody').innerHTML = '<tr><td colspan="8" class="vazio">Nenhum setor ainda. Crie acima ou cadastre a equipe com a coluna Setor.</td></tr>'; return; }
   var gruposMod = [];
   MODELOS_SETOR.forEach(function (m) { if (gruposMod.indexOf(m.g) === -1) gruposMod.push(m.g); });
   el('#tbSetores tbody').innerHTML = ordem.map(function (k) {
@@ -915,7 +949,8 @@ function desenharSetores() {
       + '<td><input type="number" min="0" max="50" style="width:90px" data-setor="' + esc(k) + '" data-campo="min" value="' + (c.min || 0) + '"' + dis + '></td>'
       + '<td><label style="display:flex;gap:6px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" data-setor="' + esc(k) + '" data-campo="intercalarAlmoco"'
       + (c.intercalarAlmoco ? ' checked' : '') + dis + '> Não fecha no almoço — intercalar</label></td>'
-      + '<td>' + (c.modelo ? esc(rotuloEscalaSetor(g.nome)) : '<span style="color:var(--tinta-fraca)">pelo cargo</span>') + '</td></tr>';
+      + '<td>' + (c.modelo ? esc(rotuloEscalaSetor(g.nome)) : '<span style="color:var(--tinta-fraca)">pelo cargo</span>') + '</td>'
+      + '<td>' + (g.n ? '' : '<button class="mini" data-rm-setor="' + esc(k) + '" aria-label="Remover setor ' + esc(g.nome) + '">remover</button>') + '</td></tr>';
   }).join('');
 }
 

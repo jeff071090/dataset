@@ -23,7 +23,10 @@ function impressaoDigital(ano, mes) {
             f.admissao, f.desligamento, f.superior, f.remuneracao, f.ausencias];
   });
   var hist = (ST.meses[kAnt] || []).map(function (r) { return [r.id, r.codigos.join(',')]; });
-  return hashTxt(JSON.stringify([VERSAO, NORMAS_VERSAO, eq, ST.setores, CONFIG, ST.feriadosExtras, ST.ferDesmarcados, hist]));
+  // regras coletivas, calendário local e fechamentos também invalidam a escala gerada
+  var col = (ST.instrumentos || []).map(function (x) { return [x.id, x.status, x.ini, x.fim, x.tipo, x.categoria, JSON.stringify(x.params)]; });
+  return hashTxt(JSON.stringify([VERSAO, NORMAS_VERSAO, eq, ST.setores, CONFIG, ST.feriadosExtras, ST.ferDesmarcados, hist,
+                                 col, ST.enquadramento, ST.fechamentos, ST.ferJustificativas, ST.local]));
 }
 function escalaDesatualizada(a) { return !!a && !!a.digital && a.digital !== impressaoDigital(a.ano, a.mes); }
 /** Status mostrado: desatualizada vence tudo; simulação nunca é "apto". */
@@ -96,13 +99,17 @@ function editarDia(idx, d, cod, motivo) {
   motivo = sTxt(String(motivo || '').trim(), 120);
   if (!motivo) return 'informe o motivo';
   if (escalaDesatualizada(a)) return 'escala desatualizada — gere de novo';
+  if (somenteLeitura(a)) return 'revisão ' + ROTULO_REV[a.revStatus].toLowerCase() + ' é imutável — copie como rascunho para ajustar';
   if (!opcoesEdicao(l, a, d).some(function (o) { return o[0] === cod; })) return 'código não permitido neste dia';
   var de = l.codigos[d - 1];
   if (de === cod) return 'nada mudou';
   l.codigos[d - 1] = cod;
+  recalcularHorasLinha(l);
   a.log = a.log || [];
   a.log.push({ quando: new Date().toISOString(), id: l.id, nome: l.nome, dia: d, de: de, para: cod, motivo: motivo });
-  auditarCompetencia(a, a.ano, a.mes, CONFIG);
+  comColetivo(a.ano, a.mes, function () { auditarCompetencia(a, a.ano, a.mes, CONFIG); });
+  a.gerais = a.gerais || [];
+  atualizarRascunho(a);
   gravarHistorico(a);
   return '';
 }

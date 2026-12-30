@@ -3,7 +3,97 @@
 - **Data:** 30/12/2026 (corte normativo do catálogo: 30/12/2026)
 - **Situação:** candidata a homologação. Pela ordem do parecer, **não é autorização de produção**: não houve publicação, deploy, uso com cliente nem dados reais.
 - **Base congelada (v2.0):** `homologacao/baseline_v2.0/Escala_CLT_NTW_v2.0.html`. O SHA-256 `149863cbaa5fdb530a8bc84d3dbb335f8292ee7cc51ee3e566a6d722be3782f2` confere com o parecer. O arquivo não foi alterado.
-- **Entrega:** `rc2_1/dist/NTW_Escala_CLT_RC2_1.html`. O SHA-256 está em `dist/SHA256SUMS`. O build é reproduzível: duas execuções de `python3 build.py` geram o mesmo hash.
+- **Entrega:** `rc2_1/dist/NTW_Escala_CLT_RC2_1.html` (SHA-256 `181739cfa9fa559ed849d2fe4ec6636d0f6fa82c7a9829fd4cac74d2270a3024`, também em `dist/SHA256SUMS`), já com a ordem complementar. O build é reproduzível: duas execuções de `python3 build.py` geram o mesmo hash.
+
+## 0. Ordem complementar do CTO — UX, CCT/ACT, impressão e adequação 2027
+
+Esta seção cobre a segunda ordem (`NTW_ESCALA_CLT_ORDEM_COMPLEMENTAR_RC2_1_UX_CCT_MURAIS_2027.md`). Ela complementa, e não substitui, as correções P0 e os testes T01–T22 descritos a partir da seção 1.
+
+**Situação:** o que está abaixo é o que a **RC 2.1 candidata** implementa e o que os testes automatizados obtiveram. **Nada foi homologado.**
+- Não há autorização de produção, publicação, uso com cliente nem dados reais.
+- Edge e Chrome no **Windows 11 seguem pendentes** (U15).
+- A comparação com casos reais do DP também está pendente (U19).
+
+### 0.1 Achados UX → correção na RC 2.1
+
+| ID | Achado | O que a RC 2.1 faz | Teste |
+|---|---|---|---|
+| UX-01 | Lista de equipe pesada | Equipe mantida; setores saíram para uma aba própria; filtros na escala; visão operacional sem colunas técnicas | U01, U03 |
+| UX-02 | Sem filtros nem modos | Filtros por nome, setor, turno, situação e período (semana); visão operacional ou DP; empresa no seletor do topo | U03 |
+| UX-03 (bloq.) | Impressão da tela crua | Central de impressão com 6 modelos em páginas `.pg` medidas em mm, com cabeçalho próprio, legenda, paginação "i/N", fonte ≥ 10pt, A4 retrato, A4 paisagem e A3, cor ou P&B. O botão "Imprimir" da escala agora leva à central | U10, U11 |
+| UX-04 (bloq.) | Admitido em 23/01 com 24 descansos | Fonte única `resumoLinha()` usada pela grade, ficha, relatório e DP. FORA não conta como descanso. Horas recalculadas após edição | U04, U12 |
+| UX-05 | Público misturado | Mural, semanal, individual e diária **sem** sexo, matrícula, salário, motivo de ausência, achados e status da auditoria. O relatório do DP é marcado RESTRITO | U11 |
+| UX-06 | Horas reais da 12x36 e virada | Legenda do mural traz o plantão e o turno noturno (22:00–07:00); horas pelo horário cadastrado | U11b |
+| UX-07 (bloq.) | Textos com promessas | Textos vêm do catálogo (`regra('R04')` …). Sem "nunca coincidem" nem "conforme"; "proposta de planejamento, não é ponto" | U18 |
+| UX-08 | Sem histórico imutável | Revisões por competência: rascunho → revisada (com responsável) → substituída. Reabrir em só leitura, "Copiar como rascunho", data de divulgação | U17, U02 |
+| UX-09 (bloq.) | Escala velha parecendo final | Impressão digital inclui equipe, setores, parâmetros, CCT, enquadramento, calendário, fechamentos e local. Escala desatualizada bloqueia "Marcar como revisada". Rascunho sai com marca d'água e .xlsx "RASCUNHO" | U09, U08 |
+| UX-10 | Contraste e teclado | Âmbar com texto escuro (#14284B); F e "—" escurecidos; foco visível; setas na grade, Enter abre e Esc fecha devolvendo o foco; painéis com `role=dialog`; toast `aria-live` | U14 |
+| UX-11 | Sem painel de ação; demo misturada | Visão geral com cartões de ação (pessoas ativas, quem trabalha hoje, cobertura, pendências, divulgação, CCT, próximas datas). "Usar demonstração" cria uma empresa separada com dados fictícios | U01, U11c |
+| UX-12 | Sem cadastro de CCT/ACT | Aba Regras/CCT: tipo, registro, categoria, território, vigência, sindicatos, fonte, cláusulas, consulta, parâmetros aprovados; validação nominal; estados e alertas de vencimento a 60/30/15/7 dias | U05, U06, U20 |
+| UX-13 | Setor só existia com gente | Setor independente com ID estável (chave), inclusive sem pessoas; criar e remover setor vazio | U01 |
+| UX-14 | Tagline | "Planeje folgas, organize horários e revise pendências." e título "Planejador de Escalas e Folgas" | — |
+
+**Também entregue:**
+- calendário tipado (nacional, religioso local, ponto facultativo, local, CCT e fechamento), com UF e município, justificativa obrigatória para desmarcar um feriado nacional e pendência P06;
+- lembrete informativo do eSocial (15/01/2027);
+- geração num **Web Worker** criado a partir do próprio HTML (blob: funciona em `file://`, sem rede), com barra de progresso e **Cancelar**, que mantém a escala anterior;
+- visão diária por setor (clique no número do dia) e lista do dia no celular.
+
+**Correção de motor encontrada no teste U16:** antes de 16/12/2026, a 5x2 com rodízio podia sair com 6 dias de 8h (48h acima de 44h). O auditor já apontava R07, então não havia falso verde. Agora o solver exige repousos suficientes para não passar do limite semanal com a jornada da pessoa (`repousosNecessarios`). A rotulagem DSR/F continua seguindo só o mínimo legal. T12 continua apontando o parcial de 36h, que é um caso contratual que o auditor deve flagrar.
+
+### 0.2 Testes U — esperado × obtido
+
+| ID | Esperado | Obtido (resumo) | Resultado |
+|---|---|---|---|
+| U01 | Primeiro uso sem manual: empresa → setor → 3 pessoas → proposta | 8 cliques; cartão "Primeiro acesso"; 3 linhas geradas | PASS (automatizado; teste com gerente real pendente) |
+| U02 | Mês seguinte reaproveita cadastro e histórico; revisão obrigatória | jan e fev em rascunho; fev usa o histórico de jan | PASS |
+| U03 | Filtros e escopo | Portaria 8/8; semana com 7 colunas; busca 1; operacional sem "Sexo", DP com "Sexo"; dia por setor com mínimo | PASS |
+| U04 | Admitido em 23/01: grade, ficha, XLSX e relatório concordam | 22 FORA; descansos ≤ 4; DP = ficha = `resumoLinha` | PASS |
+| U05 | Fixture MT000067/2025 e aditivo só em dez/26; jan/27 pendente | dez vigente (aditivo parcial não habilita); jan vencida, sem exceção, P07 | PASS |
+| U06 | Dois instrumentos, conflito, prazo e vencimento | conflito; vence em 11 dias (faixa de 15); divulgar até 19/02/2027 | PASS |
+| U07 | Calendário 2027 | 01/01 ativo; 08, 09 e 10/02 e 27/05 só como ponto facultativo; 26/03 pendente → confirmado | PASS |
+| U08 | Troca manual não finaliza escala ilegal | edição registrada; "Marcar como revisada" recusado ("há violação") | PASS |
+| U09 | Edição após gerar → desatualizada; final bloqueado | setor e CCT marcam desatualizada; desfazer volta | PASS |
+| U10 | A4/A3, 31 dias, nomes e setores longos, várias páginas | 9 PDFs: páginas do PDF = páginas montadas; 0 estouro; 0 nome cortado; cabeçalho e legenda em todas; fonte mínima 13,33 px (10pt) | PASS |
+| U11 | Murais sem dados de DP; horários 12x36 e noturno | sens=false em todos os modelos de mural; DP com achados; RASCUNHO em todas | PASS |
+| U12 | DP e XLSX conciliados com o snapshot | 306 descansos na grade = 306 no relatório DP; revisão identificada; `…_RASCUNHO_NTW.xlsx` | PASS |
+| U13 | 1366×768, 1920×1080, 360×800, 390, zoom 125% e 200% | sem rolagem horizontal global e com "Gerar" acessível nos 6 | PASS (zoom emulado por viewport) |
+| U14 | Teclado, foco, diálogo, contraste AA | setas, Enter e Esc devolvem o foco; menor contraste medido 5,03 | PASS (amostra de seletores; sem leitor de tela real) |
+| U15 | Edge/Chrome no Windows 11 | **não executado** | **PENDENTE** |
+| U16 | 5/20/80/150 sem congelar, com cancelamento | dez/2026: 81, 110, 316 e 669 ms; UI respondeu em ≤ 15 ms; progresso visível; Cancelar manteve a escala anterior; 0 violação | PASS (Linux) |
+| U17 | Histórico e versão correta | revisada → substituída; reabre igual e só leitura; histórico na aba Relatórios | PASS |
+| U18 | Catálogo com corte datado, sem falsa garantia | `NORMAS_CORTE` = 2026-12-30; nenhum texto de atualização automática | PASS |
+| U19 | Cruzamento com DP em casos reais | **não executado** (exige DP e dados reais autorizados) | **PENDENTE** |
+| U20 | CCT vencida, desconhecida, em revisão ou parcial: nenhuma exceção | só "validada e vigente no mês inteiro" aplica regime e 8h24 | PASS |
+
+**Totais:**
+- `node tests/run_tests.js`: **23/23**;
+- `node tests/run_tests_ux.js`: **10/10**;
+- `node tests/e2e.js`: **13/13**;
+- `node tests/e2e_ux.js`: **14/14**.
+
+Todos rodaram em Chromium headless sob Linux, com rede desligada, **0 requisições externas e 0 erros de script**.
+
+### 0.3 Evidências e documentos
+
+- `evidencias/pdf/`: os 6 modelos (mural da empresa em A4 retrato, A4 retrato P&B, A4 paisagem e A3 paisagem; mural por setor; semanal; individual; diária; DP).
+- `evidencias/ux_*.png`: escala, dia por setor, central de impressão, visão geral da demo, Regras/CCT e os 6 viewports.
+- `evidencias/antes_depois/`: v2.0 × RC 2.1, desktop e celular.
+- `evidencias/e2e_ux_resultados.json`, `resultados_unidade_ux.json`, `u16_tempos.json`.
+- Documentos:
+  - `docs/GUIA_RAPIDO_GERENTE.md` (1 página);
+  - `docs/GUIA_DP.md`;
+  - `docs/MAPA_NORMATIVO.md` (gerado do catálogo);
+  - `docs/INTEGRACAO_FUTURA.md` (proposta; nada implementado).
+
+### 0.4 Limitações desta rodada
+
+1. **Pendentes:** U15 (Windows 11) e U19 (DP com casos reais). A usabilidade (U01) foi medida só com roteiro automatizado; falta um gerente real.
+2. **Visão:** a edição da equipe continua em tabela. Não há formulário lateral por pessoa, nem filtro por turno ou setor na lista de cadastro (só na escala).
+3. **Impressão:** a paginação é calculada em mm e conferida pelo PDF do Chromium. Em outros navegadores, a pessoa deve imprimir em 100% e com o mesmo papel. O "salvar como PDF" no Windows faz parte da U15.
+4. **Exportação por setor:** existe na impressão (mural por setor e filtro de setor). O .xlsx continua com a empresa inteira.
+5. **Fechamento da empresa:** vira FER também para a 12x36.
+6. **T07b** (virada com feriado em equipe mínima) continua como conflito operacional apontado.
 
 ## 1. O que foi feito, por frente da ordem
 
@@ -131,15 +221,18 @@
 
 1. **Navegador:** não foi testado em **Edge nem Chrome no Windows 11**, como a ordem pede. Só houve Chromium headless em Linux. O teste E2E no Windows continua **pendente** e precisa ser feito pela equipe.
 2. **T07b, limitação conhecida do motor:** o motor planeja um mês por vez. Quando a semana que cruza a virada termina num mês que começa com feriado (por exemplo, dez/2026→jan/2027 e abr→mai/2027), uma equipe muito apertada (3 pessoas, mínimo 1, máximo 1) pode ficar com **um dia** com 2 pessoas de folga. Esse dia é **apontado** como conflito operacional (O01), o status fica "conflito" e não há falha legal. Nos meses sem esse padrão a escala fecha "apta" (T07). Resolver de vez exige planejar dois meses juntos.
-3. **Itens da S03 não entregues nesta RC:**
-   - fluxo guiado passo a passo (empresa → setores → equipe → gerar → revisar);
-   - visão diária por setor com filtros;
-   - cadastro de UF/município com feriados locais;
-   - bloqueio para desmarcar feriado nacional sem justificativa (a Sexta-feira Santa como local também não);
-   - exportação por setor.
-   A ficha individual imprimível e a exportação anonimizada existem.
+3. **Itens da S03:** na rodada complementar (seção 0) entraram:
+   - visão diária por setor;
+   - filtros;
+   - UF e município;
+   - justificativa obrigatória para desmarcar um feriado nacional;
+   - Sexta-feira Santa como feriado local a confirmar;
+   - mural e impressão por setor;
+   - roteiro de primeiro acesso na Visão geral.
+
+   Ainda **não** há um assistente passo a passo bloqueante nem exportação .xlsx por setor.
 4. **Compensação de feriado em mês posterior** (prazo da CCT): continua dentro do mês. O que fica sem folga aparece como pagamento em dobro ou pendência P04. Não há controle de "débito" entre meses.
-5. **Sobrescrever um mês já gerado** troca o histórico daquele mês sem pedir confirmação. O registro de edições fica com a escala, não num histórico de versões.
+5. **Sobrescrever um mês já gerado:** agora cada geração cria uma nova revisão e a anterior fica no histórico (seção 0). Se a escala aberta já estiver revisada, o app pede confirmação. O histórico usado para emendar o mês seguinte é o da última escala gerada ou revisada.
 6. **Remuneração (art. 8º):** o campo continua opcional e só serve para a exceção. Não entra na exportação.
 7. **Fonte não confirmada:** a certidão de julgamento do STF (ADIs) respondeu 403. A opção de 8h24 sem CCT fica com ressalva em Parâmetros e na ajuda.
 
@@ -168,6 +261,10 @@ São leituras adotadas. Nenhuma trava a entrega, mas todas precisam de validaç�
 cd rc2_1
 python3 build.py                 # gera dist/NTW_Escala_CLT_RC2_1.html e dist/SHA256SUMS
 node tests/run_tests.js          # T01–T19 + extras (Node 18+)
+node tests/run_tests_ux.js       # U02, U04–U09, U17, U18, U20
 node tests/e2e.js                # T20–T22 (precisa do Playwright com Chromium)
+node tests/e2e_ux.js             # U01, U03, U04, U10–U14, U16, U17 + PDFs dos 6 modelos
+node tests/capturas_antes_depois.js
+node tests/gerar_mapa_normativo.js
 ```
 Todos os nomes usados nos testes e nas evidências são fictícios.
