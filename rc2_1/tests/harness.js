@@ -1,0 +1,33 @@
+// Carrega o motor (src/js/*.js) num contexto VM do Node, sem navegador.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+function carregar() {
+  const dir = path.join(__dirname, '..', 'src', 'js');
+  const codigo = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n;\n');
+  const stubEl = () => ({ value: '', textContent: '', innerHTML: '', hidden: false, style: {}, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, addEventListener() {}, querySelectorAll() { return []; }, querySelector() { return null; }, setAttribute() {}, appendChild() {} });
+  const document = { addEventListener() {}, querySelector: stubEl, querySelectorAll: () => [], createElement: stubEl, body: stubEl(), documentElement: stubEl() };
+  const ctx = { console, document, window: {}, self: { crypto: require('crypto').webcrypto }, navigator: {}, localStorage: null, setTimeout, clearTimeout, Uint8Array, Date, Math, JSON, TextEncoder, TextDecoder };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(codigo + '\n;this.__exp = { ST: ST, CONFIG: CONFIG, PADRAO: PADRAO };', ctx, { filename: 'motor.js' });
+  return ctx;
+}
+let seq = 0;
+function func(o) { seq++; return Object.assign({ id: 'id_' + seq, matricula: String(seq), nome: 'Pessoa ' + seq, cargo: 'Atendente', turno: 'M', sexo: 'M', setor: 'Loja', escala: '5x2r', tipoFolga: 'fixa' }, o || {}); }
+function reset(ctx, cfg) {
+  ctx.ST.equipe = []; ctx.ST.meses = {}; ctx.ST.setores = {}; ctx.ST.feriadosExtras = []; ctx.ST.ferDesmarcados = []; ctx.ST.atual = null;
+  const base = JSON.parse(JSON.stringify(ctx.PADRAO));
+  Object.keys(ctx.CONFIG).forEach(k => delete ctx.CONFIG[k]);
+  Object.assign(ctx.CONFIG, base, cfg || {});
+}
+function setor(ctx, nome, o) { ctx.ST.setores[nome.trim().toLowerCase()] = Object.assign({ modelo: 'supermercado', dias: 'todos', min: 0 }, o || {}); }
+/** Gera a competência e guarda no histórico (como o botão Gerar faz). */
+function gerarMes(ctx, ano, mes) {
+  const r = ctx.calcularCompetencia(ano, mes, ctx.ST.equipe);
+  const k = ano + '-' + String(mes).padStart(2, '0');
+  ctx.ST.meses[k] = r.linhas.map(l => ({ id: l.id, matricula: l.matricula, nome: l.nome, escala: l.escala, folgaDiaSemana: l.folgaDiaSemana, tipoFolga: l.tipoFolga, ciclosFolga: l.ciclosFolga, codigos: l.codigos, horas: l.horasDia, carga: l.carga || 0 }));
+  return r;
+}
+function domingos(ano, mes) { const o = []; for (let d = 1; d <= new Date(ano, mes, 0).getDate(); d++) if (new Date(ano, mes - 1, d).getDay() === 0) o.push(d); return o; }
+const TRAB = c => !!c && !['DSR', 'F', 'FER', 'FOLGA_COMP', 'FORA', 'AUS'].includes(c);
+module.exports = { carregar, func, reset, setor, gerarMes, domingos, TRAB };
