@@ -42,6 +42,7 @@ nav button{
 }
 nav button:hover{color:var(--azul-700)}
 nav button.on{color:var(--azul-700);border-bottom-color:var(--ambar);font-weight:600}
+nav button .bolha[hidden]{display:none}
 nav button .bolha{
   display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;
   background:var(--erro-bg);color:var(--erro-tx);font-size:11px;font-weight:700;text-align:center;
@@ -359,7 +360,7 @@ body.modal-aberto{overflow:hidden}
     <h1>Escala de Trabalho com Compliance CLT</h1>
     <p>Escalas, jornadas e folgas dentro da lei.</p>
   </div>
-  <div class="cab-versao naoimprime">v2.0 &middot; EC 141/2026 &middot; 100% offline</div>
+  <div class="cab-versao naoimprime">v2.1 &middot; EC 141/2026 &middot; 100% offline</div>
 </header>
 
 <div id="avisoArmazenamento" class="naoimprime" hidden>
@@ -539,6 +540,7 @@ body.modal-aberto{overflow:hidden}
     <div class="linha">
       <button class="bt linha2" id="btBackup">Salvar backup (.json)</button>
       <button class="bt linha2" id="btRestaurarBackup">Carregar backup&hellip;</button>
+      <button class="bt linha2" id="btZerar" style="margin-left:auto;color:var(--erro-tx)">Começar do zero (apagar tudo)</button>
       <input type="file" id="arqBackup" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -547,8 +549,8 @@ body.modal-aberto{overflow:hidden}
 <!-- ============================================================ PLANO -->
 <section class="aba" id="aba-plano">
   <div class="cartao">
-    <h2>Plano de adequação à EC 141/2026</h2>
-    <p class="sub">Cada passo com data, contado a partir da publicação da emenda (aba Parâmetros). Marque o que já foi feito — fica guardado neste navegador e no backup.</p>
+    <h2 id="planoTitulo">Plano de adequação à EC 141/2026</h2>
+    <p class="sub" id="planoSub">Cada passo com data, contado a partir da publicação da emenda (aba Parâmetros). Marque o que já foi feito — fica guardado neste navegador e no backup.</p>
     <div id="listaPlano"></div>
   </div>
 </section>
@@ -565,7 +567,7 @@ body.modal-aberto{overflow:hidden}
 </main>
 
 <div class="rodape">
-  <b>NTW</b> &middot; Escala CLT v2.0 &middot; roda 100% no seu computador, sem internet e sem enviar dado nenhum para fora.
+  <b>NTW</b> &middot; Escala CLT v2.1 &middot; roda 100% no seu computador, sem internet e sem enviar dado nenhum para fora.
 </div>
 
 <aside id="painelDia" aria-hidden="true" aria-labelledby="pdTitulo"></aside>
@@ -588,7 +590,7 @@ body.modal-aberto{overflow:hidden}
    é portado 1:1 do gerador_escala_clt.gs da skill escala-clt-sheets.
    ========================================================================== */
 
-var VERSAO = '2.0';
+var VERSAO = '2.1';
 
 /* ----------------------------------------------------- configuração padrão */
 var PADRAO = {
@@ -3060,10 +3062,41 @@ function desenharAuditoria() {
 
 /* ----------------------------------------------- plano de adequação EC 141 */
 
+/** Em que momento da EC 141 estamos hoje: 'preparo', 'etapa1' (42h) ou 'etapa2' (40h). */
+function momentoEC() {
+  var d = datasPEC(CONFIG), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  if (!d || hoje < d.fase1) return 'preparo';
+  return hoje < d.fase2 ? 'etapa1' : 'etapa2';
+}
 function passosDoPlano() {
   var d = datasPEC(CONFIG);
   if (!d) return [];
-  var f1 = d.fase1, ant = function (n) { return new Date(f1.getFullYear(), f1.getMonth(), f1.getDate() - n); };
+  var f1 = d.fase1, f2 = d.fase2, ant = function (n) { return new Date(f1.getFullYear(), f1.getMonth(), f1.getDate() - n); };
+  var ant2 = function (n) { return new Date(f2.getFullYear(), f2.getMonth(), f2.getDate() - n); };
+  var mom = momentoEC();
+  if (mom === 'etapa1') {
+    // A 1ª etapa já está valendo: o plano passa a acompanhar a chegada das 40h.
+    return [
+      { id: 'vigor1', data: f1, auto: true, t: '1ª etapa em vigor: até 42h e 2 DSR por semana',
+        p: 'Desde ' + fmtBR(f1) + '. Folha com divisor 210 para o salário-hora (Decreto 13.173/2026). A 6x1 não é mais possível.' },
+      { id: 'e2_jornada', data: ant2(60), t: 'Planejar a volta para 8h por dia',
+        p: 'Quem trabalha 8h24 por dia (ampliação permitida até ' + fmtBR(ant2(1)) + ', art. 7º da EC 141) precisa voltar a 8h por dia, 40h por semana.' },
+      { id: 'e2_cct', data: ant2(45), t: 'Conferir a convenção ou acordo coletivo para a etapa de 40h',
+        p: 'Cláusulas de jornada e compensação. Na 12x36, a média acima de 40h exige compensação ou hora extra.' },
+      { id: 'e2_escala', data: ant2(30), t: 'Gerar as escalas de ' + MESES[f2.getMonth()] + '/' + f2.getFullYear() + ' e do mês seguinte',
+        p: 'O app já aplica as 40h a partir de ' + fmtBR(f2) + '. Leia a auditoria e a cobertura dos setores.' },
+      { id: 'e2_equipe', data: ant2(15), t: 'Comunicar a equipe e ajustar contratos e ponto',
+        p: 'Aditivo com a jornada de 40h e os novos horários no controle de ponto. O relatório para o cliente ajuda a mostrar a escala.' },
+      { id: 'e2_inicio', data: f2, auto: true, t: '2ª etapa: até 40h semanais',
+        p: 'Folha com divisor 200 para o salário-hora.' }
+    ];
+  }
+  if (mom === 'etapa2') {
+    return [
+      { id: 'vigor2', data: f2, auto: true, t: 'EC 141 totalmente em vigor: até 40h e 2 DSR por semana',
+        p: 'Desde ' + fmtBR(f2) + '. Folha com divisor 200. Siga gerando as escalas mês a mês e lendo a auditoria.' }
+    ];
+  }
   return [
     { id: 'publicada', data: d.promulgacao, auto: true, t: 'A emenda saiu no Diário Oficial',
       p: 'EC 141/2026: 2 dias de repouso semanal remunerado e jornada de 42h, depois 40h, sem redução de salário.' },
@@ -3090,7 +3123,16 @@ function passosDoPlano() {
 
 function desenharPlano() {
   var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-  var passos = passosDoPlano();
+  var passos = passosDoPlano(), mom = momentoEC(), dP = datasPEC(CONFIG);
+  if (dP) {
+    el('#planoTitulo').textContent = mom === 'preparo' ? 'Plano de adequação à EC 141/2026'
+      : mom === 'etapa1' ? 'EC 141 em vigor — rumo às 40h' : 'EC 141 em vigor';
+    el('#planoSub').textContent = mom === 'preparo'
+      ? 'Cada passo com data, contado a partir da publicação da emenda (aba Parâmetros). Marque o que já foi feito — fica guardado neste navegador e no backup.'
+      : mom === 'etapa1'
+        ? 'A 1ª etapa (até 42h e 2 DSR por semana) vale desde ' + fmtBR(dP.fase1) + '. A preparação ficou para trás; aqui estão os passos até a 2ª etapa (40h), em ' + fmtBR(dP.fase2) + '. Marque o que já foi feito.'
+        : 'As duas etapas já valem: até 40h e 2 DSR por semana desde ' + fmtBR(dP.fase2) + '.';
+  }
   if (!passos.length) { el('#listaPlano').innerHTML = '<p class="vazio">Informe a data de publicação da EC 141 na aba Parâmetros.</p>'; return; }
   var proximoMarcado = false;
   el('#listaPlano').innerHTML = passos.map(function (p) {
@@ -3101,7 +3143,7 @@ function desenharPlano() {
     else if (!proximoMarcado) { tag = '<span class="tag prox">próximo</span>'; proximoMarcado = true; }
     return '<div class="plano-passo' + (feito ? ' ok' : '') + '">'
       + '<input type="checkbox" data-plano="' + p.id + '"' + (feito ? ' checked' : '') + (p.auto ? ' disabled' : '') + ' aria-label="Marcar como feito">'
-      + '<span class="data">' + (p.id === 'publicada' || p.id === 'inicio' || p.id === 'etapa2' ? '' : 'até ') + fmtBR(p.data) + '</span>'
+      + '<span class="data">' + (p.auto ? (p.data <= hoje ? 'desde ' : 'em ') : (p.id === 'inicio' || p.id === 'etapa2' ? '' : 'até ')) + fmtBR(p.data) + '</span>'
       + '<div><b class="t">' + p.t + '</b>' + tag + '<p>' + p.p + '</p></div></div>';
   }).join('');
 }
@@ -3142,6 +3184,25 @@ function desenharSetores() {
   }).join('');
 }
 
+/**
+ * Apaga equipe, setores, feriados acrescentados, meses gerados e o plano,
+ * para começar a escala do zero. Os parâmetros da empresa ficam.
+ */
+function comecarDoZero() {
+  if (!confirm('Apagar todos os dados para começar do zero?\n\nSerão apagados: funcionários, setores, feriados acrescentados, meses de escala gerados e o andamento do plano.\nOs parâmetros (turnos, regras, datas da EC 141) ficam como estão.\n\nSe quiser guardar uma cópia antes, use "Salvar backup" na aba Parâmetros.')) return;
+  ST.equipe = []; ST.setores = {}; ST.meses = {}; ST.feriadosExtras = []; ST.ferDesmarcados = []; ST.plano = {}; ST.atual = null;
+  salvar();
+  ['#grade', '#listaAuditoria'].forEach(function (s) { if (el(s)) el(s).innerHTML = '<p class="vazio">Nenhuma escala gerada ainda. Cadastre a equipe e clique em <b>Gerar escala</b>.</p>'; });
+  ['#coberturaEscala', '#explicaEscala', '#legenda', '#notaEscala'].forEach(function (s) { if (el(s)) { el(s).innerHTML = s === '#notaEscala' ? el(s).innerHTML : ''; el(s).hidden = true; } });
+  if (el('#bolhaAud')) el('#bolhaAud').hidden = true;
+  if (el('#tituloEscala')) el('#tituloEscala').textContent = 'Escala';
+  if (el('#regimeEscala')) el('#regimeEscala').textContent = '';
+  fecharDia();
+  desenharEquipe(); desenharFeriados(); desenharMeses(); desenharPlano(); desenharResumo();
+  irPara('resumo');
+  aviso('Pronto: tudo em branco. Comece cadastrando a equipe ou importando a planilha.', 'ok');
+}
+
 /* ========================================================================
    RESUMO (tela inicial)
    ======================================================================== */
@@ -3160,7 +3221,10 @@ function desenharResumo() {
   var meses = Object.keys(ST.meses).sort();
 
   var h = '<div class="res-topo"><h2>Resumo da empresa</h2>'
-    + '<button class="bt ambar" data-ir="equipe">Gerar ou revisar escala</button></div><div class="res-grid">';
+    + '<button class="bt linha2" data-zerar="1">Começar do zero</button>'
+    + '<button class="bt ambar" data-ir="equipe">Gerar ou revisar escala</button></div>'
+    + (eq.length ? '' : '<div class="dica-clique" style="margin-bottom:16px"><span class="seta"></span><span><b>Tudo em branco.</b> Comece pela aba <b>Equipe</b>: cadastre os funcionários um a um ou use <b>Importar planilha</b> (a planilha modelo está no mesmo lugar). Depois escolha o mês e clique em <b>Gerar escala</b>.</span></div>')
+    + '<div class="res-grid">';
 
   h += '<div class="res-card"><h3>Funcionários</h3><div class="res-num">' + eq.length + '<small>cadastrados</small></div><ul class="res-lista">'
     + Object.keys(porEscala).sort().map(function (e) { return '<li><span>' + esc(ROTULO_ESCALA[e] || e) + '</span><b>' + porEscala[e] + '</b></li>'; }).join('')
@@ -3217,17 +3281,20 @@ function desenharResumo() {
   h += '<div class="res-card"><h3>Próximas datas</h3><ul class="res-lista">'
     + (prox.length ? prox.map(function (p) { var dd = Math.round((p.data - hoje) / 864e5);
         return '<li><span><b>' + fmtBR(p.data) + '</b> · ' + esc(p.t) + '</span><span class="pill ' + (dd <= 7 ? 'al' : 'ok') + '">' + (dd === 0 ? 'hoje' : 'em ' + dd + ' dia(s)') + '</span></li>'; }).join('')
-                   : '<li><span>Nenhuma data pendente no plano.</span></li>')
+                   : '<li><span>Nenhuma data pendente.</span></li>')
     + '</ul>' + (atrasados.length ? '<div><span class="pill vi">' + atrasados.length + ' passo(s) atrasado(s)</span></div>' : '')
-    + '<button class="bt linha2 acao" data-ir="plano">Ver plano EC 141</button></div>';
+    + '<button class="bt linha2 acao" data-ir="plano">' + (momentoEC() === 'preparo' ? 'Ver plano EC 141' : 'Ver próximos passos') + '</button></div>';
 
   var dP = datasPEC(CONFIG), feitos = passos.filter(function (p) { return p.auto ? hoje >= p.data : ST.plano[p.id]; }).length;
   var pct = passos.length ? Math.round(100 * feitos / passos.length) : 0;
-  var chave1 = dP ? dP.fase1.getFullYear() + '-' + ('0' + (dP.fase1.getMonth() + 1)).slice(-2) : '';
+  var mom = momentoEC();
+  // Antes da vigência: o mês em que a EC começa. Depois: o mês de hoje.
+  var refMes = mom === 'preparo' && dP ? dP.fase1 : hoje;
+  var chave1 = refMes.getFullYear() + '-' + ('0' + (refMes.getMonth() + 1)).slice(-2);
   var em6x1 = eq.filter(function (f) { return f.escala === '6x1'; }).length;
   var temVi = a && a.linhas.some(function (l) { return l.problemas.some(function (p) { return p.grau === 'vi'; }); });
   var itens = [
-    [dP && ST.meses[chave1] ? 'ok' : 'no', 'Escala de ' + (dP ? MESES[dP.fase1.getMonth()] + '/' + dP.fase1.getFullYear() : '—') + ' (mês em que a EC 141 começa) gerada'],
+    [ST.meses[chave1] ? 'ok' : 'no', 'Escala de ' + MESES[refMes.getMonth()] + '/' + refMes.getFullYear() + (mom === 'preparo' ? ' (mês em que a EC 141 começa)' : ' (mês atual)') + (ST.meses[chave1] ? ' gerada' : ' ainda não gerada')],
     [em6x1 ? (CONFIG.converter6x1 ? 'al' : 'no') : 'ok', em6x1 ? em6x1 + ' pessoa(s) com 6x1 escolhida à mão' + (CONFIG.converter6x1 ? ' (o app converte na vigência)' : ' — sem conversão') : 'Ninguém fixado na 6x1'],
     [nSet && nSetCfg < nSet ? 'al' : 'ok', nSet ? nSetCfg + ' de ' + nSet + ' setor(es) com atividade e dias definidos' : 'Sem setores cadastrados'],
     [a ? (temVi ? 'no' : 'ok') : 'al', a ? 'Última escala gerada ' + (temVi ? 'tem violações' : 'sem violações') : 'Nenhuma escala gerada nesta sessão'],
@@ -3235,13 +3302,17 @@ function desenharResumo() {
     (function () { var n = eq.filter(function (f) { return conferirHorarioCadastro(f); }).length;
       return [n ? 'al' : 'ok', n ? n + ' pessoa(s) com horário de entrada/saída diferente da jornada da escala (veja a aba Equipe)' : 'Horários de entrada e saída batem com a jornada']; })()
   ];
+  if (!eq.length) itens = [];   // sem equipe, a lista de checagens não diz nada
   var ruins = itens.filter(function (x) { return x[0] === 'no'; }).length, medios = itens.filter(function (x) { return x[0] === 'al'; }).length;
   var sit = ruins ? ['vi', 'Pendências'] : medios ? ['al', 'Atenção'] : ['ok', 'Em dia'];
-  h += '<div class="res-card"><h3>Situação da adequação à EC 141</h3><div style="display:flex;align-items:center;gap:10px"><span class="pill ' + sit[0] + '" style="font-size:13px">' + sit[1] + '</span>'
-    + '<span style="font-size:12px;color:var(--tinta-fraca)">plano: ' + feitos + ' de ' + passos.length + ' passos (' + pct + '%)</span></div>'
+  h += '<div class="res-card"><h3>' + (mom === 'preparo' ? 'Situação da adequação à EC 141' : 'Situação da empresa na EC 141') + '</h3>'
+    + (mom !== 'preparo' && dP ? '<div><span class="pill ok">' + (mom === 'etapa1' ? '1ª etapa em vigor desde ' + fmtBR(dP.fase1) : 'EC 141 totalmente em vigor') + '</span></div>' : '')
+    + (!eq.length ? '<p style="margin:0;font-size:12.5px;color:var(--tinta-fraca)">Cadastre a equipe e gere a escala do mês para acompanhar aqui a situação da empresa.</p>' : '<div style="display:flex;align-items:center;gap:10px"><span class="pill ' + sit[0] + '" style="font-size:13px">' + sit[1] + '</span>'
+    + '<span style="font-size:12px;color:var(--tinta-fraca)">' + (mom === 'preparo' ? 'plano' : 'próxima etapa') + ': ' + feitos + ' de ' + passos.length + ' passos (' + pct + '%)</span></div>')
     + '<div class="barra" role="img" aria-label="' + pct + '% do plano concluído"><span style="width:' + pct + '%"></span></div>'
     + itens.map(function (x) { return '<div class="chk ' + x[0] + '"><i>' + (x[0] === 'ok' ? '✓' : x[0] === 'al' ? '!' : '✗') + '</i><span>' + esc(x[1]) + '</span></div>'; }).join('')
-    + (dP ? '<div style="font-size:12px;color:var(--tinta-fraca)">2 DSR e 42h a partir de <b>' + fmtBR(dP.fase1) + '</b> · 40h a partir de <b>' + fmtBR(dP.fase2) + '</b></div>' : '')
+    + (dP ? '<div style="font-size:12px;color:var(--tinta-fraca)">' + (mom === 'preparo' ? '2 DSR e 42h a partir de <b>' + fmtBR(dP.fase1) + '</b> · 40h a partir de <b>' + fmtBR(dP.fase2) + '</b>'
+         : mom === 'etapa1' ? 'Hoje: até 42h e 2 DSR por semana · próxima etapa: <b>40h em ' + fmtBR(dP.fase2) + '</b>' : 'Até 40h e 2 DSR por semana') + '</div>' : '')
     + '</div>';
   h += '</div>';
   el('#painelResumo').innerHTML = h;
@@ -3536,7 +3607,7 @@ function desenharAjuda() {
     ['Revise os parâmetros', 'Na aba <b>Parâmetros</b>: data de publicação da EC 141 (16/10/2026), se a convenção coletiva prevê regime compensatório (§ 2º), quantas pessoas do mesmo setor podem folgar juntas, conversão automática da 6x1, domingos de folga, feriados e tetos de horas. Cada campo explica a consequência.'],
     ['Gere a escala', 'Clique em <b>Gerar escala</b>. A aba <b>Escala</b> mostra o mês dia a dia, com horas, folgas, domingos de folga e o status de cada pessoa.'],
     ['Veja se precisa contratar', 'Na aba Escala, o cartão <b>Cobertura dos setores</b> mostra, para cada setor com mínimo definido, os dias em que falta gente (“falta gente em 4 de 5 semanas: até 2 dias por semana”) e simula novas contratações até achar <b>com quantos funcionários a escala fecha</b>.'],
-    ['Siga o plano até 16/12', 'A aba <b>Plano EC 141</b> lista os passos com data — cadastrar, montar a escala, contratar, falar com o sindicato, mostrar à equipe, ajustar contratos e ponto — e marca o que está atrasado. Marque cada passo quando terminar.'],
+    ['Acompanhe a EC 141', 'A aba <b>Plano EC 141</b> se ajusta à data de hoje: antes de 16/12/2026 mostrava a preparação; com a 1ª etapa em vigor, mostra os passos até as 40h (16/12/2027) — volta para 8h por dia, convenção coletiva, escalas de dezembro/2027, contratos e ponto. Marque cada passo quando terminar. Para apagar tudo e começar de novo, use <b>Começar do zero</b> no Resumo ou em Parâmetros.'],
     ['Abra a ficha de cada funcionário', '<b>Clique no nome</b> na grade da aba Escala. Abre uma ficha com nome, cargo, setor e escala, um <b>calendário do mês em quadradinhos</b> (segunda a domingo) mostrando trabalho, DSR, folgas e feriados, a contagem de repouso de cada semana e o texto <b>“Por que a escala ficou assim”</b>. Clique em um dia para ver o motivo dele. Use <b>Anterior / Próximo</b> (ou as setas do teclado) para passar de um funcionário a outro e <b>Imprimir / PDF</b> para gerar só a ficha — útil para entregar ao cliente ou ao colaborador.'],
     ['Leia a auditoria', 'A aba <b>Auditoria</b> lista, por funcionário, cada <b>violação</b> (vermelho — corrija antes da folha) e cada <b>atenção</b> (amarelo — confira), com a base legal. Mostra também as folgas que o app deslocou para respeitar o setor.'],
     ['Exporte e guarde', '<b>Exportar .xlsx</b> gera planilha com três abas (escala, auditoria e parâmetros). <b>Imprimir / PDF</b> para afixar. Em Parâmetros, <b>Salvar backup</b> leva equipe, feriados e histórico para outro computador.'],
@@ -4481,9 +4552,11 @@ function iniciar() {
   desenharPlano();
   desenharResumo();
   el('#painelResumo').addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-zerar]')) { comecarDoZero(); return; }
     var b = ev.target.closest('[data-ir]');
     if (b) irPara(b.dataset.ir);
   });
+  el('#btZerar').addEventListener('click', comecarDoZero);
 
   // navegação
   els('nav button').forEach(function (b) {
