@@ -1,0 +1,12 @@
+PASS H01 — Base histórica confirmada: reabre confirmada em VM nova e após trocar de empresa A↔B; pessoa fora do período recusa; backup restaurado exige reconfirmação
+PASS H02 — Renovação CCT 6h jan–jun → 8h jul–dez: fev 6h, jul 8h, aditivo da anterior segue válido; retroativa só com decisão do DP a partir da data; versão futura não desatualiza fev; lacuna → P07
+PASS H03 — Principal válido + aditivo/CCT candidato em revisão no mês → P07 e revisão bloqueada; DP declara "não aplicável" com justificativa; rascunho futuro não bloqueia meses anteriores
+PASS H04 — Pacote de TESTE: recusado em empresa comum mesmo no modo simulação; importa só na demonstração com proveniência (chave, teste, digest, esquema) que edição, nova versão e backup preservam; fora da demo não vale, não valida e bloqueia (inclusive dado antigo); adulterado recusado
+PASS H05 — 8h24: registro do DP só da portaria NÃO se aplica ao escritório (nem a ninguém — MVP: só empresa inteira) e bloqueia; registro para a empresa inteira aplica 8h24; demais registros respeitam o setor
+PASS H06 — Cota esgotada em cada caminho de escrita: retorno de falha, memória igual à de antes, armazenamento intacto; reabrir = estado anterior; dado ilegível protegido mesmo sem cópia de recuperação
+PASS H07 — Limites coerentes: 49/50 instrumentos gravam e reabrem, 51 é recusado antes de gravar; 299/300 revisões (rascunhos contam) gravam e reabrem, a 301ª é recusada; nada gravado fica impossível de reabrir
+PASS H07b — Capacidade medida (não prometida): 30/100/150 pessoas × 12 competências geradas e revisadas — bytes guardados, tempo e reabertura
+PASS H09-Y — Apêndice A do parecer (Y01–Y08) executado contra a RC2.3.1: todas as provas mostram o comportamento correto
+
+9 de 9 casos H (unidade) passaram.
+exit=0

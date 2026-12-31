@@ -1,0 +1,50 @@
+[
+  {
+    "id": "X-ONB",
+    "titulo": "Assistente de primeiro uso: estado real (app vazio 0 de 8; depois de empresa/setor/equipe/CCT avança e aponta \"Gerar\"); sem revisão pré-injetada",
+    "ok": true,
+    "obtido": "antes=Primeiro acesso — 0 de 8 concluídos Passo 1: Empresa nome da empresa e cidade/UF (feriados locais) Informar empresa e ci | depois=Próximo passo — 5 de 8 concluídos Passo 6: Gerar a escala aba Escala → Gerar escala Gerar a escala Ver todos os passos linhas=3"
+  },
+  {
+    "id": "X01-E2E",
+    "titulo": "Recarga real (fechar e reabrir o navegador): revisão de fev/2027 continua revisada, turnos noturnos intactos e hash confere",
+    "ok": true,
+    "obtido": "podeRevisar=true bloqueio=2 conflito(s) de regra interna (folgas simultâneas/almoço) sem aceite formal — corrija ou registre o aceite (DP/gestor,  rev={\"st\":\"revisada\",\"hash\":\"928916b4\",\"turnos\":[\"[[1320,1860],[1320,1860]]\",\"[[1320,1860],[1320,1860]]\",\"[[1320,1860],[1320,1860]]\"]} depois={\"st\":\"revisada\",\"hash\":\"928916b4\",\"inval\":false,\"recalc\":\"928916b4\",\"turnos\":[\"[[1320,1860],[1320,1860]]\",\"[[1320,1860],[1320,1860]]\",\"[[1320,1860],[1320,1860]]\"]}"
+  },
+  {
+    "id": "X02-E2E",
+    "titulo": "Depois da recarga, mar/2027 usa a revisão real de fev (origem revisada): sem P01 falso e sem falso intervalo de 11h no dia 1 por turno perdido",
+    "ok": true,
+    "obtido": "{\"origem\":\"revisada\",\"p01\":false,\"r09dia1\":0,\"barra\":\"Empresa: Comércio Fictício X\\nCompetência: \\njaneiro\\nfevereiro\\nmarço\\nabril\\nmaio\\njunho\\njulho\\nagosto\\nsetembro\\noutubro\\nnovembro\\ndezembro\\n \\nEscala: Pendente de informação rev. 1 · RASCUNHO\\nInstrumento coletivo: Sem CCT (DP confirmou)\\nG"
+  },
+  {
+    "id": "X09-E2E",
+    "titulo": "Backup no navegador: revisão entra IMPORTADA, divulgação recusada; reconfirmada pelo DP, a divulgação é registrada",
+    "ok": true,
+    "obtido": "{\"imp0\":true,\"e1\":\"revisão importada de backup: reconfirme a revisão (DP) antes de registrar uma nova divulgação\",\"e2\":\"\",\"e3\":\"\",\"div\":\"2027-02-20\",\"importada\":false}"
+  },
+  {
+    "id": "X13-E2E",
+    "titulo": "Pacote assinado verificado pela WebCrypto em file:// (rede desligada); adulterado recusado; chave de teste não importa fora da demonstração (nem no modo simulação)",
+    "ok": true,
+    "obtido": "{\"sub\":true,\"proto\":\"file:\",\"ok1\":true,\"teste\":true,\"ok2\":false,\"err2\":\"assinatura NÃO confere: o arquivo foi alterado ou não foi assinado por esta chave\",\"eProd\":\"pacote assinado com a chave de TESTE: só pode ser importado na empresa de demonstração (a importação produtiva está desabilitada até exi"
+  },
+  {
+    "id": "X16",
+    "titulo": "Escala individual: nenhuma célula do calendário estoura (Confraternização/compensatória quebram linha); noturno mostra \"(+1 dia)\"",
+    "ok": true,
+    "obtido": "{\"pgs\":3,\"estouro\":0,\"tds\":105,\"conf\":true,\"mais1\":true}"
+  },
+  {
+    "id": "X-LGPD",
+    "titulo": "Tela de backup avisa que o arquivo contém dados pessoais",
+    "ok": true,
+    "obtido": "Atenção: o backup contém dados pessoais (nomes, horários, ausências e revisões). Guarde em local protegido, não envie po"
+  },
+  {
+    "id": "X-REDE",
+    "titulo": "Nenhuma requisição externa e nenhum erro de JavaScript nas duas sessões",
+    "ok": true,
+    "obtido": "externas=0 erros="
+  }
+]

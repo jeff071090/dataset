@@ -1,0 +1,237 @@
+{
+  "quando": "2026-12-31T16:35:43.118Z",
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "resultados": [
+    {
+      "id": "V01",
+      "titulo": "Conflito O01 + P07 (repro B01): revisão bloqueada com todos os motivos visíveis",
+      "ok": true,
+      "esperado": "status pendente; bloqueio cita P07 (e O01 se houver); marcarRevisada recusada",
+      "obtido": "status=pendente O01=true bloqueio=\"pendência geral P07: Não vigente para janeiro/2027: o último instrumento validado terminou em 31/12/2026. Exceções coletivas expiradas não são aplicadas. Consul\" rev=rascunho"
+    },
+    {
+      "id": "V01-P01",
+      "titulo": "Pendência prevalece e bloqueia: sem histórico de dezembro",
+      "ok": true,
+      "esperado": "bloqueio cita /P01/; não revisa; status pendente/violação",
+      "obtido": "status=pendente bloqueio=\"pendência P01 (Histórico do mês anterior) — 3 ocorrência(s)\""
+    },
+    {
+      "id": "V01-P02",
+      "titulo": "Pendência prevalece e bloqueia: sexo não informado",
+      "ok": true,
+      "esperado": "bloqueio cita /P02/; não revisa; status pendente/violação",
+      "obtido": "status=pendente bloqueio=\"pendência P02 (Sexo não informado) — 1 ocorrência(s); 4 conflito(s) de regra interna (folgas simultâneas/almoço) sem aceite formal — corrija ou registre o aceite (DP/gestor, motivo\""
+    },
+    {
+      "id": "V01-P03",
+      "titulo": "Pendência prevalece e bloqueia: escala contratual não confirmada",
+      "ok": true,
+      "esperado": "bloqueio cita /P03/; não revisa; status pendente/violação",
+      "obtido": "status=pendente bloqueio=\"pendência P03 (Escala contratual não confirmada) — 1 ocorrência(s); 2 conflito(s) de regra interna (folgas simultâneas/almoço) sem aceite formal — corrija ou registre o aceite (DP/\""
+    },
+    {
+      "id": "V01-P06",
+      "titulo": "Pendência prevalece e bloqueia: Sexta-feira Santa (26/03/2027) não confirmada",
+      "ok": true,
+      "esperado": "bloqueio cita /P06/; não revisa; status pendente/violação",
+      "obtido": "status=pendente bloqueio=\"pendência geral P06: Sexta-feira Santa (26/03/2027) aplicada como feriado; confirme a lei municipal de o município (Lei 9.093/1995).\""
+    },
+    {
+      "id": "V01-P08",
+      "titulo": "Pendência prevalece e bloqueia: dezembro só como projeção (rascunho)",
+      "ok": true,
+      "esperado": "bloqueio cita /P08/; não revisa; status pendente/violação",
+      "obtido": "status=pendente bloqueio=\"pendência geral P08: O histórico de dezembro/2026 não tem revisão confirmada neste app: a continuidade usa um histórico não revisado. Gere e revise o mês anterior.; 2 conflito(s) d\""
+    },
+    {
+      "id": "V01b",
+      "titulo": "Conflito só operacional: bloqueia até aceite formal; aceite caduca se a escala muda",
+      "ok": true,
+      "esperado": "bloqueia sem aceite; aceite exige nome e motivo; com aceite o motivo some",
+      "obtido": "b0=\"2 conflito(s) de regra interna (folgas simultâneas/almoço) sem aceite formal — corrija ou registre o aceite (DP/gestor, \" e0=\"informe responsável e motivo\" e1=\"\" b1=\"\""
+    },
+    {
+      "id": "V09",
+      "titulo": "Loja cadastrada (7 dias, mínimo 2) sem equipe: setor visível, falta de cobertura, sem revisão final",
+      "ok": true,
+      "esperado": "setor Loja no resultado, 28 dias de falta, status ≠ apto, bloqueio cita Loja",
+      "obtido": "loja={\"vazio\":true,\"falta\":28} status=conflito bloqueio=\"setor \"loja\" cadastrado sem ninguém ativo (mínimo 2); setor \"loja\" abaixo do mínimo de 2 em 28 dia(s)\""
+    },
+    {
+      "id": "V09b",
+      "titulo": "Setor com todos ausentes (férias) continua com falta de cobertura",
+      "ok": true,
+      "esperado": "falta todos os dias; bloqueio",
+      "obtido": "falta=28"
+    },
+    {
+      "id": "V10",
+      "titulo": "Fev revisada; novo rascunho de fev editado; março usa a revisão confirmada (rev/hash) e não fica sem P08 indevido",
+      "ok": true,
+      "esperado": "referência = revisão confirmada (códigos da rev), projeção diferente, A03 sem P08; sem revisão → P08 e bloqueio",
+      "obtido": "er=\"\" ed=\"\" origem=revisada gerais=A03 semRev.P08=true"
+    },
+    {
+      "id": "V10b",
+      "titulo": "Nova revisão confirmada do mês anterior deixa o mês seguinte desatualizado",
+      "ok": true,
+      "esperado": "rascunho não invalida março; nova revisão confirmada invalida",
+      "obtido": "antes=false rascunho=false novaRev=true"
+    },
+    {
+      "id": "V02",
+      "titulo": "Edição cria 3 plantões seguidos na 12x36: R16 (36h) bloqueante",
+      "ok": true,
+      "esperado": "R16 violação nos dias seguidos; revisão bloqueada",
+      "obtido": "dia=3 ed=\"\" R16=[[3,4]] bloqueio=\"violação R16 (12x36 — descanso de 36h) — 1 ocorrência(s)\""
+    },
+    {
+      "id": "V02b",
+      "titulo": "12x36 noturna 19:00–07:00: plantão no dia seguinte ao último da virada = 12h de descanso → R16",
+      "ok": true,
+      "esperado": "R16 em 01/01 (12h de descanso desde 07:00)",
+      "obtido": "[\"12x36 com menos de 36h de descanso ininterrupto entre plantões: sex 01/01 (12h de descanso), sáb 02/01 (12h de\"]"
+    },
+    {
+      "id": "V03",
+      "titulo": "31/12 até 23h e 01/01 às 04h (5h de descanso): R09 bloqueia; sem horários no histórico → P01",
+      "ok": true,
+      "esperado": "R09 vi citando 5h; sem turnos → P01",
+      "obtido": "R09=[\"Descanso entre o fim de uma jornada e o início da seguinte abaixo de 11h (mais 24h por repouso semanal no meio): sex 01/\"] P01=true"
+    },
+    {
+      "id": "V03b",
+      "titulo": "Mesmo horário todo dia (08–17) com 1 dia de folga: 35h ok; troca de turno 22h→06h sem descanso suficiente aponta R09",
+      "ok": true,
+      "esperado": "sem R09 no normal; R09 em 01/03 (2h de descanso)",
+      "obtido": "normal=true R09=[[1]]"
+    },
+    {
+      "id": "V08",
+      "titulo": "07:00–15:30 com 30 min sem base coletiva: R10 violação e bloqueio",
+      "ok": true,
+      "esperado": "R10 vi; status ≠ apto; bloqueio",
+      "obtido": "R10=[\"vi\"] status=violacao"
+    },
+    {
+      "id": "V08b",
+      "titulo": "30 min com CCT validada que autoriza a redução: só alerta",
+      "ok": true,
+      "esperado": "R10 alerta com base",
+      "obtido": "[\"al:Intervalo reduzido para 30 min com base no instrumento colet\"] estado=vigente"
+    },
+    {
+      "id": "V08c",
+      "titulo": "Pausa fora da jornada e entrada = saída: R10 violação; horas não inventadas",
+      "ok": true,
+      "esperado": "fora da jornada, iguais e intervalo ≥ duração = violação; horas 0 (não usa a jornada da escala)",
+      "obtido": "fora=[\"Intervalo de 18:00–19:00 fora da jornada\"] iguais=[\"Horário inválido: entrada e saída iguais\"] curto=[\"Horário inválido: o intervalo (60 min) é\"] horas=0"
+    },
+    {
+      "id": "V04",
+      "titulo": "FER_COMP sem FC (FC trocada por DSR): P04 bloqueia; FC duplicada vira alerta; carry do mês anterior",
+      "ok": true,
+      "esperado": "P04 + bloqueio; 1 par e 1 FC órfã; carry pago no mês seguinte",
+      "obtido": "ed=\"\" P04=1 bloqueio=\"pendência P04 (Compensação de feriado pendente) — 1 ocorrência(s); 2 conflito(s)\" par={\"pares\":[{\"feriado\":2,\"folga\":3}],\"semFolga\":[],\"folgasOrfas\":[4]} carry={\"pares\":[{\"feriado\":0,\"folga\":1}],\"semFolga\":[],\"folgasOrfas\":[]}"
+    },
+    {
+      "id": "V05",
+      "titulo": "Comércio em feriado: sem autorização bloqueia; CCT válida sem cláusula bloqueia; com cláusula vira alerta",
+      "ok": true,
+      "esperado": "pend/pend/al",
+      "obtido": "sem=pend,pend semClausula=pend,pend comClausula=al,al"
+    },
+    {
+      "id": "V06",
+      "titulo": "Dois principais = conflito; aditivo órfão não vale; sem evidência não vale; fixture só na demo",
+      "ok": true,
+      "esperado": "conflito sem exceção; órfão ignorado + P07; incompleto sem exceção; fixture ignorada fora da demo",
+      "obtido": "conf=conflito/false orfao=vigente/intv false/P07 true inc=incompleto fixture=nao_informada"
+    },
+    {
+      "id": "V16",
+      "titulo": "8h24 só com instrumento ou confirmação do DP; contrato de 40h não é elevado; não vale após 15/12/2027",
+      "ok": true,
+      "esperado": "sem confirmação 8h + pendência; com DP 8h24; contrato 40h fica 8h; 2ª etapa 8h",
+      "obtido": "sem=8 pend=true com=8.4 j44=8.4 j40=8 fase2=8"
+    },
+    {
+      "id": "V20a",
+      "titulo": "Edição manual: horas, dias seguidos, domingos, feriados em dobro e compensados reconciliados",
+      "ok": true,
+      "esperado": "horas, maxDias e emDobro recalculados",
+      "obtido": "h 176→184 dobro [1]→[] maxDias=7"
+    },
+    {
+      "id": "V11",
+      "titulo": "XLSX pseudonimizado: nenhum nome, sobrenome, matrícula, empresa ou motivo livre em NENHUM arquivo do pacote",
+      "ok": true,
+      "esperado": "0 ocorrências em 8 arquivos; rótulo; nome neutro; sem docProps; completa mantém nomes",
+      "obtido": "achados=[] rotulo=true nome=Escala_pseudonimizada_uso_restrito_2027-02_RASCUNHO.xlsx docProps=false completaTemNome=true"
+    },
+    {
+      "id": "V12",
+      "titulo": "Marca em todas as saídas (rascunho, simulação, desatualizada, substituída; revisada × divulgada); parâmetros do retrato",
+      "ok": true,
+      "esperado": "RASCUNHO em xlsx, nome e impressão; SIMULAÇÃO; SUBSTITUÍDA; revisada sem marca-d'água e \"não divulgada\"; parâmetros do retrato",
+      "obtido": "m1=RASCUNHO nome=Escala_CLT_2027-02_RASCUNHO_NTW.xlsx retrato=true desat=DESATUALIZADA/Escala_CLT_2027-02_DESATUALIZADA_NTW.xlsx sim=SIMULAÇÃO sub=SUBSTITUÍDA rev=null/REVISADA — ainda não divulgada"
+    },
+    {
+      "id": "V13",
+      "titulo": "Mural: H01/H02 sem colisão com DSR; 12x36 com código de horário; FT leva o horário; ★ no feriado; dia da semana legível; separador de setor",
+      "ok": true,
+      "esperado": "sem letra solta; H01..; sem P; FT+Hnn; ★ em 01/01; \"sex\"; separadores",
+      "obtido": "letras=[] H=true semP=true FT=true ★=true ds=true sep=true"
+    },
+    {
+      "id": "V14",
+      "titulo": "40 pessoas em 3 setores: páginas equilibradas, setor repetido \"(continuação)\"; individual de 1 pessoa = 1 página; semanal com intervalo real",
+      "ok": true,
+      "esperado": "≥2 páginas com diferença ≤4 pessoas; cabeçalho de setor em cada página; individual 1 página; intervalo real",
+      "obtido": "pgs=[14,13,13] cont=true ind=1 intervalo=true"
+    },
+    {
+      "id": "V15",
+      "titulo": "XLSX com escopo de um setor: só as pessoas do setor; escopo registrado",
+      "ok": true,
+      "esperado": "2 pessoas, só Padaria, escopo e nome do arquivo",
+      "obtido": "n=2 nome=Escala_CLT_2027-02_Padaria_RASCUNHO_NTW.xlsx temCaixa=false"
+    },
+    {
+      "id": "V06b",
+      "titulo": "CCT A/B de categorias distintas em qualquer ordem: sempre conflito, nunca escolha arbitrária",
+      "ok": true,
+      "esperado": "conflito nas duas ordens, nenhuma exceção",
+      "obtido": "conflito/conflito reg false/false"
+    },
+    {
+      "id": "V07",
+      "titulo": "Aditivo parcial/expirado/de principal não validado não vale; CCT × ACT contraditórios bloqueiam",
+      "ok": true,
+      "esperado": "parcial não vale em março e vale em abril; expirado não; aditivo de principal não validado não; CCT × ACT conflito",
+      "obtido": "parcialMar=false parcialAbr=true exp=false naoValidado=em_revisao/false cctAct=conflito"
+    },
+    {
+      "id": "V14b",
+      "titulo": "150 pessoas, 3 setores, A3 paisagem, nomes longos: todo mundo aparece uma vez por bloco de dias, separadores e estado no cabeçalho",
+      "ok": true,
+      "esperado": "150 por bloco; cada página com estado e separador de setor",
+      "obtido": "paginas=22 porBloco={\"mes\":150} cab=true"
+    },
+    {
+      "id": "V17",
+      "titulo": "Backup: revisão \"revisada\" importada não é prova (P08); truncado/adulterado recusado sem perda; 450 pessoas sem corte; cota cheia impede marcar revisada",
+      "ok": true,
+      "esperado": "importada + P08; truncado recusado; adulterado com erro; 450 mantidas; cota → erro e continua rascunho",
+      "obtido": "importada=true ref=importada P08=true trunc=JSON inválido adult=[\"backup adulterado ou corrompido: \\\"equipe\\\" não é uma lista\"] grande=450 cota=\"pendência P01 (Histórico do mês anterior) — 2 ocorrência(s)\" rev=rascunho"
+    },
+    {
+      "id": "V20",
+      "titulo": "Revisada reabre igual depois de mudar cadastro e CONFIG: mesmos códigos, horas e parâmetros do retrato",
+      "ok": true,
+      "esperado": "mesmos códigos/horas/nome e parâmetro do retrato",
+      "obtido": "rev=\"\" abrir=\"true\" nome=Sn A pol0=compensar"
+    }
+  ]
+}

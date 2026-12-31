@@ -1,0 +1,24 @@
+{
+  "quando": "2026-12-31T16:33:49.491Z",
+  "ambiente": "Chromium chromium headless (Playwright), Linux, file://, rede bloqueada — NÃO é Windows 11",
+  "resultados": [
+    {
+      "id": "H01-E2E",
+      "titulo": "Base histórica confirmada sobrevive a fechar/reabrir o perfil real e a trocar de empresa A→B→A pela interface; fevereiro gera sem P08",
+      "ok": true,
+      "obtido": "{\"prep\":{\"g\":true,\"e\":\"\",\"id\":\"e_e68dbf2265a1\",\"conf\":true},\"reab\":{\"conf\":true,\"ref\":\"base_real\",\"ro\":\"\"},\"emB\":{\"nome\":\"Empresa B (fictícia)\",\"bases\":0,\"eq\":0},\"volta\":{\"nome\":\"Empresa 1\",\"conf\":true,\"ref\":\"base_real\"},\"fev\":{\"p08\":false,\"st\":\"pendente\"},\"erros\":[],\"ext\":0}"
+    },
+    {
+      "id": "H06-E2E",
+      "titulo": "Cota esgotada no navegador: validar CCT e criar setor devolvem falha, memória e armazenamento intactos, gerar não troca a escala; após reabrir o perfil, o estado é o anterior",
+      "ok": true,
+      "obtido": "{\"h06\":{\"g0\":true,\"eVal\":\"não foi possível guardar no navegador (armazenamento indisponível ou cheio): a validação do instrumento NÃO foi registrada e nada mudou\",\"eSet\":\"não foi possível guardar no navegador (armazenamento indisponível ou cheio): o novo setor NÃO foi registrada e nada mudou\",\"inalteradoMem\":true,\"inalteradoRaw\":true,\"status\":\"em_revisao\",\"avisos\":\"\"},\"h06b\":{\"st\":\"em_revisao\",\"setor\":false}}"
+    },
+    {
+      "id": "H08",
+      "titulo": "PDFs reais (documento, não a tela): 7 arquivos — mural da empresa A4/A3 PB, mural de setor, semanal A4 paisagem PB, individual, lista diária PB, relatório do DP — 150 pessoas, 31 dias, nomes longos, noturno, feriado; páginas do PDF = páginas do documento; sem interface do app; mural sem matrícula/sexo",
+      "ok": true,
+      "obtido": "{\"indOk\":true,\"erros\":[],\"det\":[{\"arq\":\"h08_mural_empresa_a4p_jan2027_150p.pdf\",\"paginasDoc\":29,\"paginasPdf\":29,\"conteudo\":true,\"semUI\":true,\"rodape\":true,\"mural\":true},{\"arq\":\"h08_mural_empresa_a3l_pb_jan2027_150p.pdf\",\"paginasDoc\":15,\"paginasPdf\":15,\"conteudo\":true,\"semUI\":true,\"rodape\":true,\"mural\":true},{\"arq\":\"h08_mural_setor_a4p_jan2027_150p.pdf\",\"paginasDoc\":6,\"paginasPdf\":6,\"conteudo\":true,\"semUI\":true,\"rodape\":true,\"mural\":true},{\"arq\":\"h08_semanal_a4l_pb_jan2027_150p.pdf\",\"paginasDoc\":60,\"paginasPdf\":60,\"conteudo\":true,\"semUI\":true,\"rodape\":true,\"mural\":true},{\"arq\":\"h08_individual_a4p_jan2027_150p.pdf\",\"paginasDoc\":150,\"paginasPdf\":150,\"conteudo\":true,\"semUI\":true,\"rodape\":true,\"mural\":true},{\"arq\":\"h08_diaria_a4p_pb_jan2027_150p.pdf\",\"paginasDoc\":31,\"paginasPdf\":31,\"conteudo\":true,\"semUI\":true,\"rodape\":true,\"mural\":true},{\"arq\":\"h08_dp_a4p_jan2027_150p.pdf\",\"paginasDoc\":138,\""
+    }
+  ]
+}
