@@ -1,0 +1,224 @@
+/home/user/dataset/rc2_4/dist/NTW_Escala_CLT_RC2_4.html 694497 bytes 139069fbd412a003b8059088fec7c77e1b5d47370000d41ca4021d891d2e5b6e
+== node tests/run_tests.js --json evidencias/resultado_T.json
+PASS T01 — Datas de vigência da EC 141 e semana de transição
+PASS T02 — Mulher no comércio: nunca 2 domingos seguidos trabalhados (dez/26–fev/27, inclusive bordas)
+PASS T03 — Homem no comércio: 1 domingo de repouso a cada 3 semanas (jan–fev/2027)
+PASS T04 — Demais atividades: preferencialmente 1 domingo a cada 4 semanas, como alerta (R06)
+PASS T05 — 2 mulheres, mínimo 1 trabalhando, máximo 1 de folga
+PASS T06 — 3 mulheres, máximo 1 domingo de folga: inviabilidade explícita
+PASS T07 — 3 homens no comércio, mínimo 1 e máximo 1 (fev–abr/2027, com histórico)
+PASS T07b — Mesma equipe, semana que cruza dez→jan com feriado em 01/01: conflito tem de ser APONTADO (limitação conhecida)
+PASS T08 — 4 pessoas, setor 7 dias, máximo 1 de folga: inviável
+PASS T09 — Setor seg–sáb: conversão da 6x1 e feriado nunca trabalhado
+PASS T10 — Setor seg–sex: folgas coincidentes no fim de semana são aceitas
+PASS T11 — 07:00–17:00 com 60 min = 9h/dia, 45h/semana (acima de 42h)
+PASS T12 — Contratos 40h/42h (8h24) e tempo parcial 4h/5h/6h
+PASS T13 — 12x36: jan/2027 192h x 186h; jan/2028 limite 177,14h
+PASS T14 — Regime compensatório CCT com 8 repousos no mês: falha (mínimo 9)
+PASS T15 — Feriados: tratamento obrigatório (compensar ou dobro); trabalho sem tratamento é violação
+PASS T16 — Histórico por ID estável e homônimos
+PASS T17 — Admissão em 23/01/2027 e sexo vazio
+PASS T18 — Almoço, ausência, funcionário único e setor sem ativos
+PASS T19 — Importações e backups inválidos ou maliciosos
+PASS T21u — Multiempresa: dados separados e migração da chave antiga intacta (localStorage simulado)
+PASS T22u — Desatualização e edição manual em rascunho
+PASS CAL — Cobertura de calendário 2026–2028 (40 pessoas, 8 setores): zero falha legal independente
+
+23 de 23 casos passaram.
+== node tests/run_tests_ux.js --json evidencias/resultado_U.json
+PASS U02 — Próximo mês reaproveita cadastro e histórico; nova revisão começa em rascunho
+PASS U04 — Admitido em 23/01: FORA não vira descanso; grade, ficha e XLSX usam a mesma contagem
+PASS U05 — CCT MT000067/2025 + aditivo parcial bloqueiam dez/2026 até o DP confirmar (N03); jan/2027 fica pendente sem novo instrumento
+PASS U06 — Dois instrumentos na mesma categoria = conflito; prazo de divulgação e vencimento 60/30/15/7
+PASS U07 — Calendário 2027: 01/01 feriado; pontos facultativos nunca automáticos; Sexta-feira Santa pendente até o DP confirmar
+PASS U08 — Troca manual que tira repouso não pode ser marcada como revisada
+PASS U09 — Mudar setor ou CCT depois de gerar marca desatualizada e bloqueia a revisão
+PASS U17 — Revisada vira imutável; nova geração cria rascunho; a anterior fica substituída e reabre igual
+PASS U18 — Catálogo normativo tem data de corte e nenhum texto promete atualização automática
+PASS U20 — CCT vencida, em revisão, desconhecida ou de outra categoria: nenhuma exceção aplicada; antes/depois
+
+10 de 10 casos U (unidade) passaram.
+== node tests/run_tests_v.js --json evidencias/resultado_V.json
+PASS V01 — Conflito O01 + P07 (repro B01): revisão bloqueada com todos os motivos visíveis
+PASS V01-P01 — Pendência prevalece e bloqueia: sem histórico de dezembro
+PASS V01-P02 — Pendência prevalece e bloqueia: sexo não informado
+PASS V01-P03 — Pendência prevalece e bloqueia: escala contratual não confirmada
+PASS V01-P06 — Pendência prevalece e bloqueia: Sexta-feira Santa (26/03/2027) não confirmada
+PASS V01-P08 — Pendência prevalece e bloqueia: dezembro só como projeção (rascunho)
+PASS V01b — Conflito só operacional: bloqueia até aceite formal; aceite caduca se a escala muda
+PASS V09 — Loja cadastrada (7 dias, mínimo 2) sem equipe: setor visível, falta de cobertura, sem revisão final
+PASS V09b — Setor com todos ausentes (férias) continua com falta de cobertura
+PASS V10 — Fev revisada; novo rascunho de fev editado; março usa a revisão confirmada (rev/hash) e não fica sem P08 indevido
+PASS V10b — Nova revisão confirmada do mês anterior deixa o mês seguinte desatualizado
+PASS V02 — Edição cria 3 plantões seguidos na 12x36: R16 (36h) bloqueante
+PASS V02b — 12x36 noturna 19:00–07:00: plantão no dia seguinte ao último da virada = 12h de descanso → R16
+PASS V03 — 31/12 até 23h e 01/01 às 04h (5h de descanso): R09 bloqueia; sem horários no histórico → P01
+PASS V03b — Mesmo horário todo dia (08–17) com 1 dia de folga: 35h ok; troca de turno 22h→06h sem descanso suficiente aponta R09
+PASS V08 — 07:00–15:30 com 30 min sem base coletiva: R10 violação e bloqueio
+PASS V08b — 30 min com CCT validada que autoriza a redução: só alerta
+PASS V08c — Pausa fora da jornada e entrada = saída: R10 violação; horas não inventadas
+PASS V04 — FER_COMP sem FC (FC trocada por DSR): P04 bloqueia; FC duplicada vira alerta; carry do mês anterior
+PASS V05 — Comércio em feriado: sem autorização bloqueia; CCT válida sem cláusula bloqueia; com cláusula vira alerta
+PASS V06 — Dois principais = conflito; aditivo órfão não vale; sem evidência não vale; fixture só na demo
+PASS V16 — 8h24 só com instrumento ou confirmação do DP; contrato de 40h não é elevado; não vale após 15/12/2027
+PASS V20a — Edição manual: horas, dias seguidos, domingos, feriados em dobro e compensados reconciliados
+PASS V11 — XLSX pseudonimizado: nenhum nome, sobrenome, matrícula, empresa ou motivo livre em NENHUM arquivo do pacote
+PASS V12 — Marca em todas as saídas (rascunho, simulação, desatualizada, substituída; revisada × divulgada); parâmetros do retrato
+PASS V13 — Mural: H01/H02 sem colisão com DSR; 12x36 com código de horário; FT leva o horário; ★ no feriado; dia da semana legível; separador de setor
+PASS V14 — 40 pessoas em 3 setores: páginas equilibradas, setor repetido "(continuação)"; individual de 1 pessoa = 1 página; semanal com intervalo real
+PASS V15 — XLSX com escopo de um setor: só as pessoas do setor; escopo registrado
+PASS V06b — CCT A/B de categorias distintas em qualquer ordem: sempre conflito, nunca escolha arbitrária
+PASS V07 — Aditivo parcial/expirado/de principal não validado não vale; CCT × ACT contraditórios bloqueiam
+PASS V14b — 150 pessoas, 3 setores, A3 paisagem, nomes longos: todo mundo aparece uma vez por bloco de dias, separadores e estado no cabeçalho
+PASS V17 — Backup: revisão "revisada" importada não é prova (P08); truncado/adulterado recusado sem perda; 450 pessoas sem corte; cota cheia impede marcar revisada
+PASS V20 — Revisada reabre igual depois de mudar cadastro e CONFIG: mesmos códigos, horas e parâmetros do retrato
+
+33 de 33 casos V (unidade) passaram.
+== node tests/run_tests_x.js --json evidencias/resultado_X.json
+PASS X01 — Recarga e backup preservam os horários (turnos) e o hash do histórico revisado; adulteração é detectada
+PASS X02 — Virada fev→mar: 5h de descanso (23:00→04:00) apontado como R09 depois de recarregar; noturno 22:00–06:00 guardado com +1 dia; sem P01 falso
+PASS X03 — CCT com jornada diária máxima de 6h: limite aplicado na geração e horário real de 8h bloqueia (P10)
+PASS X03b — Domingo em três estados: não informado / autorizado / vedado (vedado + domingo trabalhado = P07)
+PASS X04 — Aditivo a partir de 15/02: fevereiro bloqueado (P07) até o DP confirmar; confirmado = regra mais restritiva; revogação não é herdada em março
+PASS X05 — "Sem CCT" antigo + instrumento novo (em revisão, parcial, múltiplos): o novo prevalece e exige reconfirmação; registros do DP com vigência e escopo
+PASS X06 — Funcionário desde 2025: sem base → P01; base real incoerente é recusada; base confirmada → sem P01/P08; fevereiro usa a revisão real de janeiro
+PASS X06b — Base de backup volta para rascunho (reconfirmar); base adulterada não vale
+PASS X07 — Admissão em 01/02/2027 não pede mês anterior (sem P01); admitido em 2025 sem histórico pede (P01)
+PASS X08 — 8 revisões revisadas/substituídas na mesma competência sobrevivem à recarga e ao backup; arquivo acima do limite é recusado sem perda
+PASS X09 — Revisão importada de backup: marcada IMPORTADA, divulgação recusada até reconfirmar; depois da reconfirmação, divulga
+PASS X10 — Divulgação recusada com a escala desatualizada; com o armazenamento falhando, nada é registrado (rollback)
+PASS X11 — Contrato 36h com dia real de 8h bloqueia (P10); 40h e 42h com 8h não; 12x36 de 8h e de 13h = P11; 12h sem intervalo = alerta
+PASS X12 — Feriado compensado: prazo de 7 dias cumprido; folga 15 dias depois = vencida; sem folga no mês = aberta; mês anterior = entre competências; sem prazo = P04
+PASS X13 — CCT manual: sem confirmação de abrangência fica em revisão; validada vale; nova versão não edita a antiga e a substitui ao validar; cláusula não suportada não valida
+PASS X15 — Pseudônimo pelo ID: homônimos recebem códigos distintos; acima de 999 a numeração não se repete
+PASS X13b — Pacote assinado válido: prévia antes/depois, importa EM REVISÃO só na demonstração, DP valida; v2 substitui a v1 sem apagar
+PASS X14 — Pacote adulterado, chave desconhecida, esquema errado, parâmetro não suportado, duplicado, versão inferior, categoria diferente, aditivo órfão: todos recusados sem alterar nada
+PASS X14b — O HTML contém só a chave PÚBLICA de teste; nenhuma chave privada em arquivo de teste; a chave efêmera não vaza para o dist
+
+19 de 19 casos X (unidade) passaram.
+== node tests/run_tests_h.js --json evidencias/resultados_h.json
+PASS H01 — Base histórica confirmada: reabre confirmada em VM nova e após trocar de empresa A↔B; pessoa fora do período recusa; backup restaurado exige reconfirmação
+PASS H02 — Renovação CCT 6h jan–jun → 8h jul–dez: fev 6h, jul 8h, aditivo da anterior segue válido; retroativa só com decisão do DP a partir da data; versão futura não desatualiza fev; lacuna → P07
+PASS H03 — Principal válido + aditivo/CCT candidato em revisão no mês → P07 e revisão bloqueada; DP declara "não aplicável" com justificativa; rascunho futuro não bloqueia meses anteriores
+PASS H04 — Pacote de TESTE: recusado em empresa comum mesmo no modo simulação; importa só na demonstração com proveniência (chave, teste, digest, esquema) que edição, nova versão e backup preservam; fora da demo não vale, não valida e bloqueia (inclusive dado antigo); adulterado recusado
+PASS H05 — 8h24: registro do DP só da portaria NÃO se aplica ao escritório (nem a ninguém — MVP: só empresa inteira) e bloqueia; registro para a empresa inteira aplica 8h24; demais registros respeitam o setor
+PASS H06 — Cota esgotada em cada caminho de escrita: retorno de falha, memória igual à de antes, armazenamento intacto; reabrir = estado anterior; dado ilegível protegido mesmo sem cópia de recuperação
+PASS H07 — Limites coerentes: 49/50 instrumentos gravam e reabrem, 51 é recusado antes de gravar; 299/300 revisões (rascunhos contam) gravam e reabrem, a 301ª é recusada; nada gravado fica impossível de reabrir
+PASS H07b — Capacidade medida (não prometida): 30/100/150 pessoas × 12 competências geradas e revisadas — bytes guardados, tempo e reabertura
+PASS H09-Y — Apêndice A do parecer (Y01–Y08) executado contra a RC2.3.1: todas as provas mostram o comportamento correto
+
+9 de 9 casos H (unidade) passaram.
+== node tests/run_tests_w.js --json evidencias/resultados_w.json
+PASS Z01 — Pacote legado de TESTE declarado "não aplicável" ou retirado deixa de gerar P07 (fica só na trilha)
+PASS Z02 — Modo memória: validar CCT é recusado SEM mudar o estado; backup continua "em revisão"
+PASS Z03 — Duas abas da mesma empresa: a aba desatualizada não sobrescreve o que a outra gravou
+PASS W01 — Worker recebe o retrato completo (basesHist): mesmo resultado do caminho direto
+PASS W02 — Worker recebe ST.demo: a fixture de demonstração vale igual no Worker e no caminho direto
+PASS W03 — Hora fora de 00:00–23:59 na base histórica e na importação é recusada (validador único)
+PASS W04 — Reimportar a mesma matrícula (acrescentar) atualiza a pessoa sem duplicar; corrigir nome mantém o ID; matrícula repetida na planilha é recusada
+PASS W05 — Backup com retrato da revisão divergente do histórico: marcado não confiável; reconfirmação e divulgação recusadas
+PASS W06 — Folga simultânea em setor aberto conta também a 5x2 fixa (com mínimo 0); "sem limite" e dia fechado de verdade não acusam
+PASS W07 — Revisão 1000+ não é truncada e o número nunca é reciclado
+PASS W08 — Carga semanal (h) da planilha é importada, validada e auditada (36h com 8h/dia → pendência)
+PASS W09 — Datas inválidas (mês 13/00, 30/02, série Excel absurda) são recusadas por um validador único
+PASS W10 — Resultado atrasado do Worker depois de trocar de empresa (ou mudar dados) é descartado; resultado em dia é aceito
+PASS W11 — Empresa exemplo (demo) renomeada: não divulga, todas as saídas marcadas DEMONSTRAÇÃO, backup demo não vira empresa comum
+PASS W12 — Feriado no comércio: ACT não basta; CCT sem lei municipal pendente; CCT + lei municipal vira alerta
+
+15 de 15 casos W/Z (unidade) passaram.
+== node tests/migracao_g06.js --json evidencias/resultados_g06.json
+PASS G06-rc2_3 — Backup da RC 2.3 abre na RC 2.4: mesmas pessoas e IDs, mês guardado, revisão entra para reconfirmação (sem hash divergente), gera o mês seguinte
+PASS G06-rc2_3_1 — Backup da RC 2.3.1 abre na RC 2.4: mesmas pessoas e IDs, mês guardado, revisão entra para reconfirmação (sem hash divergente), gera o mês seguinte
+PASS G06-rc2_3_2 — Backup da RC 2.3.2 abre na RC 2.4: mesmas pessoas e IDs, mês guardado, revisão entra para reconfirmação (sem hash divergente), gera o mês seguinte
+PASS G06-rollback — Rollback: backup da RC 2.4 abre na RC 2.3.1 com as mesmas pessoas/IDs e o mês guardado
+
+4 de 4 casos G06 (migração/rollback) passaram.
+== node tests/e2e.js
+PASS T20a — abre via file:// sem rede, sem erro de script
+PASS T20b — gera jan/2027 e mostra status (nunca "conforme")
+PASS T22a — edição manual exige motivo, registra e reaudita
+PASS T20c — relatório para impressão é montado
+PASS T20d — exporta .xlsx marcado com o estado da revisão (RASCUNHO) e versão pseudonimizada de uso restrito sem nenhum nome
+PASS T20e — importa planilha .xlsx preenchida, com prévia e confirmação (OK = substituir); sexo vazio fica vazio; admissão e férias lidas
+PASS T20f — backup, começar do zero, restaurar e recarregar sem perda
+PASS T19e — backup malicioso no navegador: texto escapado, sem poluição de protótipo
+PASS T21 — empresas isoladas no mesmo navegador (criar, trocar, recarregar)
+PASS T22b — mudança depois de gerar marca a escala como desatualizada
+PASS T20g — constantes legais travadas fora do modo simulação
+PASS T20h — nenhuma requisição externa durante todo o teste
+PASS T20i — nenhum erro de script durante todo o teste
+
+13 de 13 verificações E2E passaram (Chromium headless, Linux, rede desligada).
+== node tests/e2e_ux.js
+PASS U01 — primeiro uso: empresa → setor → 3 pessoas → proposta, sem ler manual (9 cliques, 0.8 s automatizado)
+PASS U03 — filtros por setor, semana, nome e visão; operacional esconde sexo, DP mostra
+PASS U03b — clicar no dia mostra quem trabalha/descansa por setor e mínimo exigido
+PASS U04 — admitido em 23/01: descansos ≤ 4 e DP/ficha usam a mesma contagem
+PASS U10 — A4 retrato/paisagem e A3: páginas do PDF = páginas montadas; cabeçalho, competência, paginação e legenda em todas; nada estoura; fonte ≥ 10pt
+PASS U11 — murais/semanal/individual/diária sem sexo, matrícula e achados; DP com achados; RASCUNHO em todas as páginas
+PASS U11b — legenda do mural traz plantão 12x36 e turno noturno
+PASS U12 — relatório DP concilia descansos com a grade; revisão identificada; XLSX marcado como rascunho
+PASS U17 — histórico lista as revisões do mês; "Marcar como revisada" bloqueado com motivo enquanto houver pendência
+PASS U14 — teclado: setas movem o foco na grade, Enter abre o dia, Esc fecha e devolve o foco; contraste AA (≥ 4,5) nos textos e ações
+PASS U13 — sem rolagem horizontal global e com "Gerar" acessível em 1366×768, 1920×1080, 360×800, 390px, zoom 125% e 200%
+PASS U16 — carga 5/20/80/150: UI responde durante a geração (worker), progresso visível, cancelamento mantém a escala anterior, 0 violação
+PASS U11c — demonstração é empresa separada, com fixture marcada e sem misturar dados
+PASS U-rede — nenhuma requisição externa e nenhum erro de script
+
+14 de 14 verificações E2E complementares passaram (Chromium headless, Linux).
+== node tests/e2e_v.js
+PASS V19 — roteiro do gerente (empresa → setores → equipe → competência na barra → gerar): busca, selo de estado e motivos visíveis — automatizado; teste com gerente real PENDENTE
+PASS V19b — "Começar do zero" fora da tela principal (só em Parâmetros, como ação secundária)
+PASS V15 — individual de uma pessoa imprime só ela; XLSX com escopo de setor só traz o setor
+PASS V13 — 4 horários + plantões diurno/noturno + feriado trabalhado: códigos H01.. sem letra solta, FT com horário, ★ no feriado (P&B incluso)
+PASS V14 — 150 pessoas, A3/A4, nomes longos: separador de setor em toda página, estado no cabeçalho, nada cortado, fonte ≥ 10pt, PDF = páginas montadas, todos presentes
+PASS V12 — revisada sem marca-d'água e "ainda não divulgada"; após registrar a divulgação, cabeçalho e XLSX mostram a data
+PASS V17b — navegador com armazenamento cheio: marcar revisada falha com mensagem e a escala continua rascunho
+PASS V-net — nenhuma requisição externa durante o teste
+PASS V-js — nenhum erro de script durante o teste
+
+9 de 9 verificações E2E V passaram (Chromium headless, Linux, rede desligada).
+== node tests/e2e_x.js
+PASS X-ONB — Assistente de primeiro uso: estado real (app vazio 0 de 8; depois de empresa/setor/equipe/CCT avança e aponta "Gerar"); sem revisão pré-injetada
+PASS X01-E2E — Recarga real (fechar e reabrir o navegador): revisão de fev/2027 continua revisada, turnos noturnos intactos e hash confere
+PASS X02-E2E — Depois da recarga, mar/2027 usa a revisão real de fev (origem revisada): sem P01 falso e sem falso intervalo de 11h no dia 1 por turno perdido
+PASS X09-E2E — Backup no navegador: revisão entra IMPORTADA, divulgação recusada; reconfirmada pelo DP, a divulgação é registrada
+PASS X13-E2E — Pacote assinado verificado pela WebCrypto em file:// (rede desligada); adulterado recusado; chave de teste não importa fora da demonstração (nem no modo simulação)
+PASS X16 — Escala individual: nenhuma célula do calendário estoura (Confraternização/compensatória quebram linha); noturno mostra "(+1 dia)"
+PASS X-LGPD — Tela de backup avisa que o arquivo contém dados pessoais
+PASS X-REDE — Nenhuma requisição externa e nenhum erro de JavaScript nas duas sessões
+
+8 de 8 verificações E2E X passaram (Chromium headless, Linux, file://, recarga real com perfil persistente).
+== node tests/e2e_h.js
+PASS H01-E2E — Base histórica confirmada sobrevive a fechar/reabrir o perfil real e a trocar de empresa A→B→A pela interface; fevereiro gera sem P08
+PASS H06-E2E — Cota esgotada no navegador: validar CCT e criar setor devolvem falha, memória e armazenamento intactos, gerar não troca a escala; após reabrir o perfil, o estado é o anterior
+PASS H08 — PDFs reais (documento, não a tela): 7 arquivos — mural da empresa A4/A3 PB, mural de setor, semanal A4 paisagem PB, individual, lista diária PB, relatório do DP — 150 pessoas, 31 dias, nomes longos, noturno, feriado; páginas do PDF = páginas do documento; sem interface do app; mural sem matrícula/sexo
+
+3 de 3 casos H E2E passaram.
+== node tests/e2e_emp.js
+PASS EMP01 — Primeiro uso em branco: nenhuma empresa preenchida, sem equipe/setores/CCT/meses; sem botões que jogam exemplo na empresa; Resumo pede o cadastro
+PASS EMP02 — Planilha modelo: abas Equipe e Setores sem NENHUM valor preenchido (só cabeçalho e caixinhas de opção); exemplos em abas separadas "EXEMPLO … (não importa)"
+PASS EMP03 — Importar a planilha em branco não cria ninguém (nem exemplo); com só o nome preenchido importa 1 pessoa com os padrões (turno Manhã, escala auto)
+PASS EMP04 — Cadastrar empresa pelo formulário: CNPJ inválido é recusado sem gravar nada; válido grava nome, CNPJ, cidade/UF, responsável e contato; status "salvo às"
+PASS EMP05 — Incluir/excluir funcionário e Salvar; nova empresa abre em branco e separada; nome repetido é recusado
+PASS EMP06 — Fechar e reabrir o navegador: as duas empresas, os dados cadastrais e a equipe (com a inclusão e a exclusão) continuam
+PASS EMP07 — Editar os dados da empresa (botão Dados): nome e responsável mudam, CNPJ fica, índice atualizado
+PASS EMP08 — Excluir empresa: nome digitado errado não exclui; falha ao gravar a lista não apaga nada; com o nome certo apaga dados e cópias de recuperação, oferece backup antes e abre a outra empresa intacta
+PASS EMP09 — "Ver empresa exemplo" cria empresa SEPARADA com dados fictícios (a real não muda) e ela pode ser excluída
+PASS EMP10 — Excluir a última empresa e reabrir: app volta totalmente em branco (uma empresa sem nome, nada guardado das excluídas); sem erro de script e sem rede
+10 de 10 verificações E2E EMP passaram (Chromium headless, Linux, file://, perfil persistente).
+== node tests/e2e_w.js
+PASS W-E01 — Worker real (blob:) e caminho direto produzem a MESMA escala sobre o mesmo retrato (determinístico, ignorando IDs/horários de geração)
+PASS W-E02 — Cancelar a geração não grava nada: a escala anterior continua, nenhum mês novo
+PASS W-E03 — Resposta atrasada do Worker real, entregue depois de trocar de empresa, é DESCARTADA (nada gravado em B nem em A)
+PASS W-E04 — Duas abas da mesma empresa: a aba desatualizada NÃO grava (avisa "alterada em outra aba"); o que a outra gravou fica
+PASS W-E05 — Fechar e reabrir o navegador: as duas empresas, equipes e o mês gerado continuam (perfil persistente, file://)
+PASS W-E06 — Armazenamento bloqueado (modo memória): validar CCT é recusado e o estado/backup continuam "em revisão"
+PASS W-E07 — Nenhuma requisição de rede externa e nenhum erro de JavaScript em toda a sessão
+
+7 de 7 casos E2E W passaram.
+== node tests/capturas_rc2_4.js
+PASS G08-corte — Sem rolagem horizontal da página nas abas Resumo/Equipe/Escala/Pendências em 1366×768 e 1920×1080 a 125% e 150% (tabelas largas rolam dentro do próprio quadro)
+PASS G08-foco — Navegação por teclado: o controle focado tem contorno visível em todas as resoluções
+179 de 179
+SUÍTES COM FALHA: 0

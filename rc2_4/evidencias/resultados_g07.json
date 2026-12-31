@@ -1,0 +1,156 @@
+{
+  "quando": "2026-12-31T19:01:58.808078",
+  "ambiente": "LibreOffice (soffice headless) + poppler pdfinfo/pdftotext em Linux; Microsoft Excel não disponível (não testado)",
+  "resultados": [
+    {
+      "id": "G07-xlsx-Escala_CLT_2027-01_RASCUNHO_NTW.xlsx",
+      "titulo": "LibreOffice abre Escala_CLT_2027-01_RASCUNHO_NTW.xlsx (1ª aba) com cabeçalho esperado",
+      "ok": true,
+      "obtido": "cabeçalho: Matrícula,Funcionário,Cargo,Setor,Sexo,Turno,Horário,Escala,Folga semanal,1 sex,2 sáb,3 dom,4 seg,5 ter,6 qua,7 qui,8 sex,9 sáb,10 dom,11 seg,12 ter,13 qua,14 q"
+    },
+    {
+      "id": "G07-xlsx-Escala_CLT_2027-02_Padaria_RASCUNHO_NTW.xlsx",
+      "titulo": "LibreOffice abre Escala_CLT_2027-02_Padaria_RASCUNHO_NTW.xlsx (1ª aba) com cabeçalho esperado",
+      "ok": true,
+      "obtido": "cabeçalho: Matrícula,Funcionário,Cargo,Setor,Sexo,Turno,Horário,Escala,Folga semanal,1 seg,2 ter,3 qua,4 qui,5 sex,6 sáb,7 dom,8 seg,9 ter,10 qua,11 qui,12 sex,13 sáb,14 d"
+    },
+    {
+      "id": "G07-xlsx-Escala_pseudonimizada_uso_restrito_2027-01_RASCUNHO.xlsx",
+      "titulo": "LibreOffice abre Escala_pseudonimizada_uso_restrito_2027-01_RASCUNHO.xlsx (1ª aba) com cabeçalho esperado e sem nomes (pseudonimizado)",
+      "ok": true,
+      "obtido": "cabeçalho: Matrícula,Funcionário,Cargo,Setor,Sexo,Turno,Horário,Escala,Folga semanal,1 sex,2 sáb,3 dom,4 seg,5 ter,6 qua,7 qui,8 sex,9 sáb,10 dom,11 seg,12 ter,13 qua,14 q"
+    },
+    {
+      "id": "G07-xlsx-equipe_ficticia_preenchida.xlsx",
+      "titulo": "LibreOffice abre equipe_ficticia_preenchida.xlsx (1ª aba) com cabeçalho esperado",
+      "ok": true,
+      "obtido": "cabeçalho: Nome,Cargo,Turno,Sexo,Setor,Entrada,Saída,Início do almoço,Intervalo (min),Escala,Jornada,Admissão,Desligamento,Nível superior,Remuneração (R$),Matrícula,Ausênc"
+    },
+    {
+      "id": "G07-xlsx-modelo_baixado.xlsx",
+      "titulo": "LibreOffice abre modelo_baixado.xlsx (1ª aba) com cabeçalho esperado",
+      "ok": true,
+      "obtido": "cabeçalho: Nome,Cargo,Turno,Sexo,Setor,Entrada,Saída,Início do almoço,Intervalo (min),Escala,Jornada,Admissão,Desligamento,Nível superior,Remuneração (R$),Matrícula,Ausênc"
+    },
+    {
+      "id": "G07-xlsx-Modelo_Equipe_Escala_CLT_NTW.xlsx",
+      "titulo": "LibreOffice abre Modelo_Equipe_Escala_CLT_NTW.xlsx (1ª aba) com cabeçalho esperado",
+      "ok": true,
+      "obtido": "cabeçalho: Nome,Cargo,Turno,Sexo,Setor,Entrada,Saída,Início do almoço,Intervalo (min),Escala,Jornada,Admissão,Desligamento,Nível superior,Remuneração (R$),Matrícula,Ausênc"
+    },
+    {
+      "id": "G07-pdf-diaria_a4p.pdf",
+      "titulo": "PDF real diaria_a4p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "7 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-dp_a4p.pdf",
+      "titulo": "PDF real dp_a4p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "30 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_diaria_a4p_pb_jan2027_150p.pdf",
+      "titulo": "PDF real h08_diaria_a4p_pb_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "31 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_dp_a4p_jan2027_150p.pdf",
+      "titulo": "PDF real h08_dp_a4p_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "138 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_individual_a4p_jan2027_150p.pdf",
+      "titulo": "PDF real h08_individual_a4p_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "150 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_mural_empresa_a3l_pb_jan2027_150p.pdf",
+      "titulo": "PDF real h08_mural_empresa_a3l_pb_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "15 pág. · 1191.12 x 841.92 pts (A3) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_mural_empresa_a4p_jan2027_150p.pdf",
+      "titulo": "PDF real h08_mural_empresa_a4p_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "29 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_mural_setor_a4p_jan2027_150p.pdf",
+      "titulo": "PDF real h08_mural_setor_a4p_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "6 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-h08_semanal_a4l_pb_jan2027_150p.pdf",
+      "titulo": "PDF real h08_semanal_a4l_pb_jan2027_150p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "60 pág. · 841.92 x 594.96 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-individual_a4p.pdf",
+      "titulo": "PDF real individual_a4p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "29 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-mural_empresa_a3l.pdf",
+      "titulo": "PDF real mural_empresa_a3l.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "4 pág. · 1191.12 x 841.92 pts (A3) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-mural_empresa_a4l.pdf",
+      "titulo": "PDF real mural_empresa_a4l.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "5 pág. · 841.92 x 594.96 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-mural_empresa_a4p.pdf",
+      "titulo": "PDF real mural_empresa_a4p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "8 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-mural_empresa_a4p_pb.pdf",
+      "titulo": "PDF real mural_empresa_a4p_pb.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "8 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-mural_setor_a4p.pdf",
+      "titulo": "PDF real mural_setor_a4p.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "6 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-semanal_a4l.pdf",
+      "titulo": "PDF real semanal_a4l.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "15 pág. · 841.92 x 594.96 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-v14_mural_150_a3l.pdf",
+      "titulo": "PDF real v14_mural_150_a3l.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "12 pág. · 1191.12 x 841.92 pts (A3) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-v14_mural_150_a4l_pb.pdf",
+      "titulo": "PDF real v14_mural_150_a4l_pb.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "21 pág. · 841.92 x 594.96 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    },
+    {
+      "id": "G07-pdf-v14_mural_150_a4p_pb.pdf",
+      "titulo": "PDF real v14_mural_150_a4p_pb.pdf: abre, tem páginas, marca de estado e nenhum botão da tela",
+      "ok": true,
+      "obtido": "24 pág. · 594.96 x 841.92 pts (A4) · marca de estado: sim · texto de tela: nenhum"
+    }
+  ]
+}

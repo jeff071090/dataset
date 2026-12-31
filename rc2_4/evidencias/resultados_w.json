@@ -1,0 +1,112 @@
+{
+  "quando": "2026-12-31T18:58:24.858Z",
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "raiz": "RC 2.4",
+  "resultados": [
+    {
+      "id": "Z01",
+      "titulo": "Pacote legado de TESTE declarado \"não aplicável\" ou retirado deixa de gerar P07 (fica só na trilha)",
+      "ok": true,
+      "esperado": "P07 antes; depois de não aplicável/retirado, sem P07",
+      "obtido": "antes=true naoAplic=\"\" P07=false retirar=\"\" P07=false"
+    },
+    {
+      "id": "Z02",
+      "titulo": "Modo memória: validar CCT é recusado SEM mudar o estado; backup continua \"em revisão\"",
+      "ok": true,
+      "esperado": "erro e em_revisao (estado e backup) para validar e não aplicável",
+      "obtido": "erro=\"o navegador não permite guardar (modo só desta sessão): a va\" estado=em_revisao backup=em_revisao naoAplic=em_revisao"
+    },
+    {
+      "id": "Z03",
+      "titulo": "Duas abas da mesma empresa: a aba desatualizada não sobrescreve o que a outra gravou",
+      "ok": true,
+      "esperado": "segunda aba recusada; nome da primeira preservado; primeira segue gravando",
+      "obtido": "salvouSegunda=false nome=Primeira aba cargo=Atendente primeiraDepois=Cargo A"
+    },
+    {
+      "id": "W01",
+      "titulo": "Worker recebe o retrato completo (basesHist): mesmo resultado do caminho direto",
+      "ok": true,
+      "esperado": "basesHist no payload; regras iguais; referência base_real",
+      "obtido": "confirmou=\"\" base=true direto=[] worker=[]"
+    },
+    {
+      "id": "W02",
+      "titulo": "Worker recebe ST.demo: a fixture de demonstração vale igual no Worker e no caminho direto",
+      "ok": true,
+      "esperado": "demo no payload; situação e limite iguais",
+      "obtido": "demo=true direto=vigente/6 worker=vigente/6"
+    },
+    {
+      "id": "W03",
+      "titulo": "Hora fora de 00:00–23:59 na base histórica e na importação é recusada (validador único)",
+      "ok": true,
+      "esperado": "confirmação recusada; 25:00 e lixo recusados; 23:59 e 7h30 aceitos",
+      "obtido": "erro=true confirmada=false erros=5 normHora=[\"\",\"\",\"23:59\",\"07:30\",\"\"]"
+    },
+    {
+      "id": "W04",
+      "titulo": "Reimportar a mesma matrícula (acrescentar) atualiza a pessoa sem duplicar; corrigir nome mantém o ID; matrícula repetida na planilha é recusada",
+      "ok": true,
+      "esperado": "1 pessoa (mesmo ID); nome corrigido no mesmo ID com aviso; repetida ignorada",
+      "obtido": "n=1 mesmoId=true correcao=true repetida=1/[\"linha 3 (Outra Pessoa): matrícula 123 repetida na planilha (já usada na linha "
+    },
+    {
+      "id": "W05",
+      "titulo": "Backup com retrato da revisão divergente do histórico: marcado não confiável; reconfirmação e divulgação recusadas",
+      "ok": true,
+      "esperado": "hashInvalido; reconfirmação e divulgação recusadas",
+      "obtido": "rev=\"\" hashInvalido=true rec=\"o histórico não confere com o hash: não é possível\" div=\"revisão importada de backup: reconfirme a revisão \""
+    },
+    {
+      "id": "W06",
+      "titulo": "Folga simultânea em setor aberto conta também a 5x2 fixa (com mínimo 0); \"sem limite\" e dia fechado de verdade não acusam",
+      "ok": true,
+      "esperado": "aberto: O01 nos dois fixos e bloqueio sem aceite; sem limite: 0; setor fechado no fim de semana: sem O01",
+      "obtido": "{\"aberto\":{\"st\":\"conflito\",\"o6\":[\"Fixo A\",\"Fixo B\"],\"exc\":8,\"bl\":\"19 conflito(s) de regra interna (folgas simultâneas/almoço) sem aceite formal — corrija ou registre o aceite (DP/gestor, motivo)\"},\"semLim\":0,\"fechaFds\":[]}"
+    },
+    {
+      "id": "W07",
+      "titulo": "Revisão 1000+ não é truncada e o número nunca é reciclado",
+      "ok": true,
+      "esperado": "1000 criada e relida como 1000; depois 1001",
+      "obtido": "criada=1000 relida=999,1000 próxima=1001"
+    },
+    {
+      "id": "W08",
+      "titulo": "Carga semanal (h) da planilha é importada, validada e auditada (36h com 8h/dia → pendência)",
+      "ok": true,
+      "esperado": "36 importado e relido; P10; 50h recusado com aviso",
+      "obtido": "carga=36 relida=36 status=pendente regras=R08,P10 outra="
+    },
+    {
+      "id": "W09",
+      "titulo": "Datas inválidas (mês 13/00, 30/02, série Excel absurda) são recusadas por um validador único",
+      "ok": true,
+      "esperado": "inválidas vazias; válidas normalizadas",
+      "obtido": "{\"inval\":[\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"val\":[\"2028-02-29\",\"2027-03-15\",\"2027-03-15\",\"2027-03-01\"]}"
+    },
+    {
+      "id": "W10",
+      "titulo": "Resultado atrasado do Worker depois de trocar de empresa (ou mudar dados) é descartado; resultado em dia é aceito",
+      "ok": true,
+      "esperado": "troca de empresa e dados mudados: descartado; sem mudança: aceito",
+      "obtido": "atualB=false gravouB=false mudou=false normal=true"
+    },
+    {
+      "id": "W11",
+      "titulo": "Empresa exemplo (demo) renomeada: não divulga, todas as saídas marcadas DEMONSTRAÇÃO, backup demo não vira empresa comum",
+      "ok": true,
+      "esperado": "divulgação recusada; marca e XLSX DEMONSTRAÇÃO; backup demo recusado em empresa comum",
+      "obtido": "rev=\"\" div=\"empresa exemplo (demonstração, dados fic\" marca=DEMONSTRAÇÃO — DADOS FICTÍCIOS xls=Escala_CLT_2027-02_DEMONSTRACAO_DADOS_FICTICIOS_NTW.xlsx restaurou=false"
+    },
+    {
+      "id": "W12",
+      "titulo": "Feriado no comércio: ACT não basta; CCT sem lei municipal pendente; CCT + lei municipal vira alerta",
+      "ok": true,
+      "esperado": "ACT=pend; CCT sem lei=pend; CCT+lei=al",
+      "obtido": "ACT=pend CCTsemLei=pend CCT+lei=al"
+    }
+  ]
+}

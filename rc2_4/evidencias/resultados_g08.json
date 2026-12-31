@@ -1,0 +1,120 @@
+{
+  "quando": "2026-12-31T18:59:14.512Z",
+  "ambiente": "Chromium headless (Playwright) em Linux; escala do sistema simulada por viewport/deviceScaleFactor — NÃO é Windows 11",
+  "telas": [
+    {
+      "tela": "1366x768_125",
+      "aba": "resumo",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_125",
+      "aba": "equipe",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_125",
+      "aba": "escala",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_125",
+      "aba": "auditoria",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_125",
+      "aba": "foco",
+      "foco": true
+    },
+    {
+      "tela": "1366x768_150",
+      "aba": "resumo",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_150",
+      "aba": "equipe",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_150",
+      "aba": "escala",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_150",
+      "aba": "auditoria",
+      "corte": 0
+    },
+    {
+      "tela": "1366x768_150",
+      "aba": "foco",
+      "foco": true
+    },
+    {
+      "tela": "1920x1080_125",
+      "aba": "resumo",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_125",
+      "aba": "equipe",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_125",
+      "aba": "escala",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_125",
+      "aba": "auditoria",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_125",
+      "aba": "foco",
+      "foco": true
+    },
+    {
+      "tela": "1920x1080_150",
+      "aba": "resumo",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_150",
+      "aba": "equipe",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_150",
+      "aba": "escala",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_150",
+      "aba": "auditoria",
+      "corte": 0
+    },
+    {
+      "tela": "1920x1080_150",
+      "aba": "foco",
+      "foco": true
+    }
+  ],
+  "resultados": [
+    {
+      "id": "G08-corte",
+      "titulo": "Sem rolagem horizontal da página nas abas Resumo/Equipe/Escala/Pendências em 1366×768 e 1920×1080 a 125% e 150% (tabelas largas rolam dentro do próprio quadro)",
+      "ok": true,
+      "obtido": "[]"
+    },
+    {
+      "id": "G08-foco",
+      "titulo": "Navegação por teclado: o controle focado tem contorno visível em todas as resoluções",
+      "ok": true,
+      "obtido": "[{\"tela\":\"1366x768_125\",\"aba\":\"foco\",\"foco\":true},{\"tela\":\"1366x768_150\",\"aba\":\"foco\",\"foco\":true},{\"tela\":\"1920x1080_125\",\"aba\":\"foco\",\"foco\":true},{\"tela\":\"1920x1080_150\",\"aba\":\"foco\",\"foco\":true}]"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "quando": "2026-12-31T18:58:25.056Z",
+  "ambiente": "Node v22.24.0 (VM, código-fonte congelado de cada versão)",
+  "resultados": [
+    {
+      "id": "G06-rc2_3",
+      "titulo": "Backup da RC 2.3 abre na RC 2.4: mesmas pessoas e IDs, mês guardado, revisão entra para reconfirmação (sem hash divergente), gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-rc2_3_1",
+      "titulo": "Backup da RC 2.3.1 abre na RC 2.4: mesmas pessoas e IDs, mês guardado, revisão entra para reconfirmação (sem hash divergente), gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-rc2_3_2",
+      "titulo": "Backup da RC 2.3.2 abre na RC 2.4: mesmas pessoas e IDs, mês guardado, revisão entra para reconfirmação (sem hash divergente), gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-rollback",
+      "titulo": "Rollback: backup da RC 2.4 abre na RC 2.3.1 com as mesmas pessoas/IDs e o mês guardado",
+      "ok": true,
+      "obtido": "{\"aceitou\":true,\"ids\":true,\"mes\":true}"
+    }
+  ]
+}
