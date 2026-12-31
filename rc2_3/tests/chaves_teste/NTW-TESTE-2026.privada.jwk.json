@@ -1,0 +1,11 @@
+{
+  "key_ops": [
+    "sign"
+  ],
+  "ext": true,
+  "kty": "EC",
+  "x": "1eKBEPpMfYAi-ZycyKEXzyYGXgQ-cvmMLwHqZQ-Iqz8",
+  "y": "erYR7J84JAGPJpVKGZlRTqApXTGdjjAuRFBPGDVsQZQ",
+  "crv": "P-256",
+  "d": "qv-yJ4EkX1d1dVYW4sUzxvhdcGOCYh02GenKBFZqDiU"
+}

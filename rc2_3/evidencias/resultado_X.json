@@ -1,0 +1,139 @@
+{
+  "quando": "2026-12-31T10:25:53.832Z",
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "resultados": [
+    {
+      "id": "X01",
+      "titulo": "Recarga e backup preservam os horários (turnos) e o hash do histórico revisado; adulteração é detectada",
+      "ok": true,
+      "esperado": "revisada com turnos 08:00–17:00; recarga e backup idênticos (hash ok); adulterado → hash divergente + P08",
+      "obtido": "rev=\"\" turno=true reload=true backup=true adulterado=true"
+    },
+    {
+      "id": "X02",
+      "titulo": "Virada fev→mar: 5h de descanso (23:00→04:00) apontado como R09 depois de recarregar; noturno 22:00–06:00 guardado com +1 dia; sem P01 falso",
+      "ok": true,
+      "esperado": "R09 em 01/03 com 5h; sem P01; noturno [1320,1800] (06:00 do dia seguinte) após recarga",
+      "obtido": "R09=[[[1],\"Descanso entre o fim de uma jornada e o início da seguinte abaixo de 11h (mais 24h por rep\"]] P01=false noturno=[1320,1800]"
+    },
+    {
+      "id": "X03",
+      "titulo": "CCT com jornada diária máxima de 6h: limite aplicado na geração e horário real de 8h bloqueia (P10)",
+      "ok": true,
+      "esperado": "P10 pendente (horário próprio e do turno); jornada do dia ≤ 6h; bloqueio cita P10",
+      "obtido": "P10=1/true jor=6/6 status=pendente bloqueio=true"
+    },
+    {
+      "id": "X03b",
+      "titulo": "Domingo em três estados: não informado / autorizado / vedado (vedado + domingo trabalhado = P07)",
+      "ok": true,
+      "esperado": "nao_informado / autorizado / vedado; com vedado e domingo trabalhado → P07",
+      "obtido": "nao_informado/autorizado/vedado domingoTrabalhado=true P07=true"
+    },
+    {
+      "id": "X04",
+      "titulo": "Aditivo a partir de 15/02: fevereiro bloqueado (P07) até o DP confirmar; confirmado = regra mais restritiva; revogação não é herdada em março",
+      "ok": true,
+      "esperado": "fev parcial + P07; confirmado: sem regime e sem intervalo reduzido (mais restritivo); mar: regime do aditivo, intervalo revogado",
+      "obtido": "fev=parcial/false P07=true fevConf=vigente/reg false/intv false mar=vigente/reg true/intv false"
+    },
+    {
+      "id": "X05",
+      "titulo": "\"Sem CCT\" antigo + instrumento novo (em revisão, parcial, múltiplos): o novo prevalece e exige reconfirmação; registros do DP com vigência e escopo",
+      "ok": true,
+      "esperado": "sem_instrumento → em_revisao (sem CCT ignorado) → parcial → conflito; registro sem vigência/parcial/fora do escopo não vale",
+      "obtido": "sem_instrumento/em_revisao/true/parcial/conflito reg=false,false,false,true"
+    },
+    {
+      "id": "X06",
+      "titulo": "Funcionário desde 2025: sem base → P01; base real incoerente é recusada; base confirmada → sem P01/P08; fevereiro usa a revisão real de janeiro",
+      "ok": true,
+      "esperado": "P01 sem base; incoerente recusada; confirmada → origem base_real, sem P01/P08; jan revisada de verdade; fev sem P01/P08",
+      "obtido": "p01SemBase=true ruim=\"base incompleta ou incoerente: Pessoa Antiga: dias seguidos (2) não co\" bom=\"\" ref=base_real P01=false P08=false rev=\"\" fev=revisada/false"
+    },
+    {
+      "id": "X06b",
+      "titulo": "Base de backup volta para rascunho (reconfirmar); base adulterada não vale",
+      "ok": true,
+      "esperado": "backup → rascunho; adulterada → rascunho e não usada",
+      "obtido": "backup=false adulterada=false ref="
+    },
+    {
+      "id": "X07",
+      "titulo": "Admissão em 01/02/2027 não pede mês anterior (sem P01); admitido em 2025 sem histórico pede (P01)",
+      "ok": true,
+      "esperado": "dia 1: sem P01; antiga sem histórico: P01",
+      "obtido": "dia1=false antiga=true"
+    },
+    {
+      "id": "X08",
+      "titulo": "8 revisões revisadas/substituídas na mesma competência sobrevivem à recarga e ao backup; arquivo acima do limite é recusado sem perda",
+      "ok": true,
+      "esperado": "8 confirmadas (1 revisada + 7 substituídas) iguais antes/depois da recarga e do backup; 301 → recusado sem alterar o guardado",
+      "obtido": "confirmadas=8 igualRecarga=true igualBackup=true 301=recusado: 2027-02 com 301 revisões (limite 300)"
+    },
+    {
+      "id": "X09",
+      "titulo": "Revisão importada de backup: marcada IMPORTADA, divulgação recusada até reconfirmar; depois da reconfirmação, divulga",
+      "ok": true,
+      "esperado": "divulgação recusada (importada) + marca IMPORTADA; reconfirmada → divulgada e persistida",
+      "obtido": "e1=\"revisão importada de backup: reconfirme a revisão (DP) antes\" marca=\"IMPORTADA — NÃO RECONFIRMADA\" e2=\"\" e3=\"\" div=2027-01-25"
+    },
+    {
+      "id": "X10",
+      "titulo": "Divulgação recusada com a escala desatualizada; com o armazenamento falhando, nada é registrado (rollback)",
+      "ok": true,
+      "esperado": "recusa por desatualizada; falha de armazenamento → erro e divulgadaEm vazio",
+      "obtido": "e1=\"a escala está desatualizada (algo mudou depois da \" e2=\"não foi possível guardar no navegador: a divulgação NÃO foi \" div=\"\""
+    },
+    {
+      "id": "X11",
+      "titulo": "Contrato 36h com dia real de 8h bloqueia (P10); 40h e 42h com 8h não; 12x36 de 8h e de 13h = P11; 12h sem intervalo = alerta",
+      "ok": true,
+      "esperado": "P10 só no 36h; P11 no 8h e no 13h; 12h sem intervalo = R10 alerta",
+      "obtido": "C36:P10=1 C40:P10=0 C42:P10=0 P8:P11=1 P13:P11=1 P12:P11=0 P12:R10=[\"al\"]"
+    },
+    {
+      "id": "X12",
+      "titulo": "Feriado compensado: prazo de 7 dias cumprido; folga 15 dias depois = vencida; sem folga no mês = aberta; mês anterior = entre competências; sem prazo = P04",
+      "ok": true,
+      "esperado": "compensada (01→05, id p1:2027-01-01); vencida + FC órfã; aberta; entre_meses; sem prazo P04; com 7 dias ok; obrigação persistida",
+      "obtido": "compensada/2027-01-05/vencida/16/aberta/entre_meses semPrazo=1 com7=0 persist=[{\"id\":\"id_21:2027-01-01\",\"origem\":\"2027-01-01\",\"destino\":\"2027-01-02\",\"prazo\":\"2027-01-08\",\"status\":\"compensada\",\"tratamento\":\"folga compensatória\"}]"
+    },
+    {
+      "id": "X13",
+      "titulo": "CCT manual: sem confirmação de abrangência fica em revisão; validada vale; nova versão não edita a antiga e a substitui ao validar; cláusula não suportada não valida",
+      "ok": true,
+      "esperado": "em revisão sem abrangência; validada vigente; nova versão validada → antiga substituída (não removível); cláusula não suportada não valida",
+      "obtido": "e1=\"abrangência não confirmada: o instrument\" s2=validado vig=vigente antiga=substituido nova=validado remover=\"instrumento validado fica no h\" ns=\"o instrumento tem cláusula não suportada\""
+    },
+    {
+      "id": "X15",
+      "titulo": "Pseudônimo pelo ID: homônimos recebem códigos distintos; acima de 999 a numeração não se repete",
+      "ok": true,
+      "esperado": "homônimos 001/002 distintos; 1.005 códigos únicos (…1000…1005); sem nomes",
+      "obtido": "cods=Colaborador 001,Colaborador 002,Colaborador 003 unicos=1005 temNome=false"
+    },
+    {
+      "id": "X13b",
+      "titulo": "Pacote assinado válido: prévia antes/depois, importa EM REVISÃO só na demonstração, DP valida; v2 substitui a v1 sem apagar",
+      "ok": true,
+      "esperado": "ok/teste; recusa fora da demo; em revisão até o DP validar; v2: diferenças mostradas, v1 substituída, parâmetros da v2",
+      "obtido": "ok=true prod=\"pacote assinado com a chave de TESTE: a \" demo=\"\" situAntes=em_revisao v1validada=validado ef1=true/30 v1=substituido dif=prazoCompensacaoDias:30→15,intervaloReduzido:true→false,obs:PACOTE DE TESTE (chave NTW-TESTE-2026) — não usar com dados reais. → v2=validado ef2=false/15"
+    },
+    {
+      "id": "X14",
+      "titulo": "Pacote adulterado, chave desconhecida, esquema errado, parâmetro não suportado, duplicado, versão inferior, categoria diferente, aditivo órfão: todos recusados sem alterar nada",
+      "ok": true,
+      "esperado": "todas as 12 variações recusadas com o motivo certo; cadastro intacto (só a v2 em revisão)",
+      "obtido": "ok adulterado; ok chave desconhecida (assinado por outra chave, keyId de teste); ok keyId desconhecido; ok esquema errado; ok parâmetro não suportado; ok tipo inválido no parâmetro; ok campo desconhecido (código); ok não é JSON; ok duplicado; ok versão inferior; ok categoria/território; ok aditivo sem principal intacto=true"
+    },
+    {
+      "id": "X14b",
+      "titulo": "O HTML do cliente contém só a chave PÚBLICA de teste; a privada não está no dist",
+      "ok": true,
+      "esperado": "sem o componente privado \"d\"",
+      "obtido": "só pública"
+    }
+  ]
+}
