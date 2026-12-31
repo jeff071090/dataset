@@ -1,0 +1,69 @@
+{
+  "quando": "2026-12-31T17:19:28.464Z",
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "resultados": [
+    {
+      "id": "H01",
+      "titulo": "Base histórica confirmada: reabre confirmada em VM nova e após trocar de empresa A↔B; pessoa fora do período recusa; backup restaurado exige reconfirmação",
+      "ok": true,
+      "esperado": "confirmada na VM nova (base_real, sem P08); B vazia; volta a A confirmada; admissão posterior recusada; backup → não confirmada",
+      "obtido": "conf=\"\" vmNova=true erros=0 P08=false B=true volta=true/base_real admPosterior=\"base incompleta ou incoerente: Pessoa Teste: admitido(a) depois de janeiro/2027 \" backup=false"
+    },
+    {
+      "id": "H02",
+      "titulo": "Renovação CCT 6h jan–jun → 8h jul–dez: fev 6h, jul 8h, aditivo da anterior segue válido; retroativa só com decisão do DP a partir da data; versão futura não desatualiza fev; lacuna → P07",
+      "ok": true,
+      "esperado": "renovação: anterior validada, fev 6h/prazo 20, jul 8h; versão futura não desatualiza fev; retroativa recusada sem confirmação e, confirmada, só desde 01/04; sobrevive à releitura; junho em lacuna → P07",
+      "obtido": "eV=\"\" pai=validado fev=6/20 orf=0 jul=8 desatFev=false | retro: nao=\"substituição retroativa não confirmada: \" mantido=true sim=\"\" Q=substituido/2027-04-01 fev/mar/mai=6/6/8 relido=true | junP07=true"
+    },
+    {
+      "id": "H03",
+      "titulo": "Principal válido + aditivo/CCT candidato em revisão no mês → P07 e revisão bloqueada; DP declara \"não aplicável\" com justificativa; rascunho futuro não bloqueia meses anteriores",
+      "ok": true,
+      "esperado": "P07 + revisão recusada; sem justificativa recusa; não aplicável registrado → P07 some; futuro não bloqueia fev mas bloqueia jul",
+      "obtido": "bloq=true status=pendente rev=\"pendência geral P07: Instrumento em revisão alcanç\" semMotivo=\"declaração cancelada: a justificativa é \" NA=\"\" liberado=empresa inteira, toda a vigência do instrumento fevFuturo= julP07=true"
+    },
+    {
+      "id": "H04",
+      "titulo": "Pacote de TESTE: recusado em empresa comum mesmo no modo simulação; importa só na demonstração com proveniência (chave, teste, digest, esquema) que edição, nova versão e backup preservam; fora da demo não vale, não valida e bloqueia (inclusive dado antigo); adulterado recusado",
+      "ok": true,
+      "esperado": "recusa comum (com e sem simulação); demo importa com proveniência; nova versão herda; backup em empresa comum: não vale, P07, não valida, não revisa; legado = teste; adulterado recusado",
+      "obtido": "e1=\"pacote assinado com a chave de TESTE: só\" e2=\"pacote assinado com a chave de TESTE: só\" demo=\"\" prov={\"keyId\":\"NTW-TESTE-2026\",\"teste\":true,\"pacoteId\":\"cct-teste-comercio\",\"versao\":1,\"digest\":\"e5c585418f5a8cdd4ecf02041a30 nv=true naoVale=true val=\"instrumento vindo de pacote de TESTE não\" rev=\"pendência geral P07: Enquadramento sindi\" legado=true adult=false efemera=\"pacote assinado com a chave de\""
+    },
+    {
+      "id": "H05",
+      "titulo": "8h24: registro do DP só da portaria NÃO se aplica ao escritório (nem a ninguém — MVP: só empresa inteira) e bloqueia; registro para a empresa inteira aplica 8h24; demais registros respeitam o setor",
+      "ok": true,
+      "esperado": "setorial: 8h, P07, não revisa; empresa inteira: 8h24; registroDPValido respeita setor",
+      "obtido": "ef=8 gerais=P07 status=pendente rev=\"pendência geral P07: Parâmetro pedido se\" ef2=8.4 outros=true"
+    },
+    {
+      "id": "H06",
+      "titulo": "Cota esgotada em cada caminho de escrita: retorno de falha, memória igual à de antes, armazenamento intacto; reabrir = estado anterior; dado ilegível protegido mesmo sem cópia de recuperação",
+      "ok": true,
+      "esperado": "14 caminhos: falha devolvida, memória e armazenamento intactos, reabre igual; ilegível: somente leitura, sem cópia ainda protegido, salvar recusa, original intacto; com espaço: cópia; backup = recuperação explícita (baixa o ilegível antes)",
+      "obtido": "14 caminhos ok ro=true semCopia=true salvar=false intacto=true copia=true recuperou=true semDownloadNemCopia=true"
+    },
+    {
+      "id": "H07",
+      "titulo": "Limites coerentes: 49/50 instrumentos gravam e reabrem, 51 é recusado antes de gravar; 299/300 revisões (rascunhos contam) gravam e reabrem, a 301ª é recusada; nada gravado fica impossível de reabrir",
+      "ok": true,
+      "esperado": "49/50 gravam e reabrem; 51 recusado sem gravar; 299/300 revisões gravam e reabrem; a 301ª recusada sem gravar",
+      "obtido": "49:true/true · 50:true/true · 51:\"limite de 50 instrumentos col/false/ficou=50 · rev299:true/true · 300:true/true (gerou=true) · regerar:true · marca300=\"\" · 301 recusada:true"
+    },
+    {
+      "id": "H07b",
+      "titulo": "Capacidade medida (não prometida): 30/100/150 pessoas × 12 competências geradas e revisadas — bytes guardados, tempo e reabertura",
+      "ok": true,
+      "esperado": "12 competências revisadas por tamanho; mede e reabre (resultado registrado em evidencias/H07_capacidade.json)",
+      "obtido": "30p: 1.34 MB, 12 revisadas, 1.4 s, cabe5Mi=true, reabre=true · 100p: 4.40 MB, 12 revisadas, 4.8 s, cabe5Mi=true, reabre=true · 150p: 6.58 MB, 12 revisadas, 6.4 s, cabe5Mi=false, reabre=true"
+    },
+    {
+      "id": "H09-Y",
+      "titulo": "Apêndice A do parecer (Y01–Y08) executado contra a RC2.3.1: todas as provas mostram o comportamento correto",
+      "ok": true,
+      "esperado": "Y01–Y08 corretos (Y04 e Y08: recusa impede a continuação da prova — 2 exceções esperadas)",
+      "obtido": "Y01=true Y02=true Y03=true Y04=true FIX=true Y05=true Y06=true Y07=true Y08=true exceções=2"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Y01 BASE REABERTA EM VM NOVA {"confirm":"","antes":true,"depois":false,"erros":["base histórica de 2027-01 não confere (coerência/hash): voltou para rascunho e precisa ser reconfirmada pelo DP"],"ref":""}
+Y02 RENOVACAO PERDE VIGENCIA ANTERIOR {"antes":"vigente","limite":6,"validacao":"","statusPai":"substituido","depois":"nao_informada","max":0,"julho":"vigente"}
+Y03 ADITIVO EM REVISAO IGNORADO {"estado":"vigente","status":"apto","pend":[],"max":0,"confirm":""}
+Y04 PACOTE TESTE SAI DA SIMULACAO {"sig":true,"errOff":"pacote assinado com a chave de TESTE: a importação produtiva está desabilitada até existir chave oficial — use a empresa de demonstração ou o modo simulação","errOn":"","eVal":"","fixture":false,"origem":"pacote","estado":"vigente","intervalo":true,"status":"apto","revisao":""}
+FIXTURE ADULTERADA {"ok":false,"erros":["assinatura NÃO confere: o arquivo foi alterado ou não foi assinado por esta chave"]}
+Y05 REGISTRO 8H24 FORA DE SETOR {"registroSetor":false,"jornada":"8.4","base":"transição da EC 141 (FAQ MTE item 15) confirmada pelo DP — DP fictício","status":"apto","problemas":[],"revisao":""}
+Y06 VALIDAR CCT COM COTA {"retorno":"","status":"validado","erro":"QuotaExceededError"}
+Y07 RESTAURAR COM COTA {"retorno":true,"nome":"Pessoa Outra","erro":"QuotaExceededError"}
+Y08 ESTADO AUTOGERADO INIMPORTAVEL {"save":true,"itens":51,"recarga":false,"erros":["backup com mais de 50 instrumentos coletivos (51): esta versão não importa parcialmente"]}
