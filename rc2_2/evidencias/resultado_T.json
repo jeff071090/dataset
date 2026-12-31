@@ -1,0 +1,190 @@
+{
+  "quando": "2026-12-31T01:33:47.281Z",
+  "node": "v22.24.0",
+  "resultados": [
+    {
+      "id": "T01",
+      "titulo": "Datas de vigência da EC 141 e semana de transição",
+      "ok": true,
+      "entrada": "LEI; semanas 07–13/12 e 14–20/12/2026",
+      "esperado": "2026-12-16 2027-12-16 0 1 1 2 1 2",
+      "obtido": "2026-12-16 2027-12-16 0 1 1 2 1 2"
+    },
+    {
+      "id": "T02",
+      "titulo": "Mulher no comércio: nunca 2 domingos seguidos trabalhados (dez/26–fev/27, inclusive bordas)",
+      "ok": true,
+      "entrada": "2 mulheres + 2 homens, comércio 7 dias, 3 meses seguidos",
+      "esperado": "0 falhas independentes, 0 violações",
+      "obtido": "0 falha(s)  | violações: "
+    },
+    {
+      "id": "T03",
+      "titulo": "Homem no comércio: 1 domingo de repouso a cada 3 semanas (jan–fev/2027)",
+      "ok": true,
+      "entrada": "3 homens, comércio",
+      "esperado": "nenhuma janela de 3 domingos sem repouso",
+      "obtido": "ok"
+    },
+    {
+      "id": "T04",
+      "titulo": "Demais atividades: preferencialmente 1 domingo a cada 4 semanas, como alerta (R06)",
+      "ok": true,
+      "entrada": "3 homens, gado",
+      "esperado": "perfil demais, R06 = alerta, 0 falhas",
+      "obtido": "perfis=demais,demais,demais sev=al falhas="
+    },
+    {
+      "id": "T05",
+      "titulo": "2 mulheres, mínimo 1 trabalhando, máximo 1 de folga",
+      "ok": true,
+      "entrada": "2 mulheres, 7 dias, min 1/max 1",
+      "esperado": "viável, sempre 1 trabalhando, quinzenal ok",
+      "obtido": "ok (apto,apto)"
+    },
+    {
+      "id": "T06",
+      "titulo": "3 mulheres, máximo 1 domingo de folga: inviabilidade explícita",
+      "ok": true,
+      "entrada": "3 mulheres, máx. 1 de folga por dia",
+      "esperado": "status inviavel com pré-checagem dominical",
+      "obtido": "inviavel / domingo: em cada 2 domingos seguidos, a regra dominical exige 3 domingo(s) de repouso somando a equipe, mas só cabem 2 (1 por domingo)."
+    },
+    {
+      "id": "T07",
+      "titulo": "3 homens no comércio, mínimo 1 e máximo 1 (fev–abr/2027, com histórico)",
+      "ok": true,
+      "entrada": "3 homens comércio, min 1, máx 1",
+      "esperado": "apto, ≤1 de folga/dia, 1 domingo a cada 3",
+      "obtido": "ok (apto,apto,apto)"
+    },
+    {
+      "id": "T07b",
+      "titulo": "Mesma equipe, semana que cruza dez→jan com feriado em 01/01: conflito tem de ser APONTADO (limitação conhecida)",
+      "ok": true,
+      "entrada": "jan/2027 gerado depois de dez/2026",
+      "esperado": "todo dia com 2 de folga aparece como O01 e o status é \"conflito\"; zero falha legal",
+      "obtido": "dias com excesso=[3] apontados=[3] status=conflito falhas legais=0"
+    },
+    {
+      "id": "T08",
+      "titulo": "4 pessoas, setor 7 dias, máximo 1 de folga: inviável",
+      "ok": true,
+      "entrada": "4×2 repousos = 8 > 7 vagas",
+      "esperado": "inviavel (folgas), sem sacrificar regra legal",
+      "obtido": "inviavel / folgas,domingo / violações legais: nenhuma"
+    },
+    {
+      "id": "T09",
+      "titulo": "Setor seg–sáb: conversão da 6x1 e feriado nunca trabalhado",
+      "ok": true,
+      "entrada": "6x1 em setor seg–sáb, jan/2027",
+      "esperado": "convertida, domingo e 01/01 de folga",
+      "obtido": "ok (5x2r 01/01=FER, 5x2r 01/01=FER)"
+    },
+    {
+      "id": "T10",
+      "titulo": "Setor seg–sex: folgas coincidentes no fim de semana são aceitas",
+      "ok": true,
+      "entrada": "3 pessoas 5x2 seg–sex",
+      "esperado": "sem O01 nem violação; todos folgam sáb/dom",
+      "obtido": "O01=0 violações=0 fimSemanaJuntos=true status=pendente"
+    },
+    {
+      "id": "T11",
+      "titulo": "07:00–17:00 com 60 min = 9h/dia, 45h/semana (acima de 42h)",
+      "ok": true,
+      "entrada": "07–17, 60 min, 5x2, jan/2027",
+      "esperado": "9h/dia, 45h/semana, R07 violação, R08 alerta (1h extra/dia)",
+      "obtido": "9h/dia, 45h/semana (seg 04–dom 10), 180h no mês; R08:al,R07:vi,R07:vi,R07:vi,R07:vi,P01:pend"
+    },
+    {
+      "id": "T12",
+      "titulo": "Contratos 40h/42h (8h24) e tempo parcial 4h/5h/6h",
+      "ok": true,
+      "entrada": "40h, 42h(8h24), parcial 4/5/6h em fev/2027; parcial 6h em 6x1 nov/2026",
+      "esperado": "sem R07 nos 5; R07 no parcial 36h",
+      "obtido": "Oito=8 OitoVinte=8.4 P4=4 P5=5 P6=6 | 6x1 parcial: R07:vi,R07:vi,R14:al,P01:pend,R15:al"
+    },
+    {
+      "id": "T13",
+      "titulo": "12x36: jan/2027 192h x 186h; jan/2028 limite 177,14h",
+      "ok": true,
+      "entrada": "12x36 dia sim/dia não, sem supressão",
+      "esperado": "16 plantões=192h; R11 cita 186h (2027) e 177,14h (2028)",
+      "obtido": "16 plantões=192h; R11 2027: 192h no mês contra média permitida de 186h = 186,00h (limite semanal × dias ÷ 7): excedente de 6h a compensar ou pagar como extra, conforme o instrumento coletivo. | 2028: 192h no mês contra média permitida de 177h09 = 177,14h (limite semanal × dias ÷ 7): excedente de 14h51 a compensar ou pagar como extra, conforme o instrumento coletivo."
+    },
+    {
+      "id": "T14",
+      "titulo": "Regime compensatório CCT com 8 repousos no mês: falha (mínimo 9)",
+      "ok": true,
+      "entrada": "8 repousos em jan/2027 (31 dias), ≥1 por semana, ≤6 seguidos",
+      "esperado": "⌈2×31÷7⌉ = 9 → R02 violação",
+      "obtido": "mínimo=9 R02=vi Regime compensatório: 8 repousos em 31 dias de vigência no mês; o mínimo é 9 (⌈2 × 31 ÷ 7⌉). Confira também se o instrumento coletivo está válido."
+    },
+    {
+      "id": "T15",
+      "titulo": "Feriados: tratamento obrigatório (compensar ou dobro); trabalho sem tratamento é violação",
+      "ok": true,
+      "entrada": "25/12/2026, política \"dobro\"",
+      "esperado": "trabalhado = FER_DOBRO; não trabalhado = FER/DSR/F; ao forçar \"M\" → R13",
+      "obtido": "25/12=FER_DOBRO,FER_DOBRO,DSR falhas= após sabotagem: R13:vi"
+    },
+    {
+      "id": "T16",
+      "titulo": "Histórico por ID estável e homônimos",
+      "ok": true,
+      "entrada": "2 \"Maria Silva\" + renomeação + migração sem ID",
+      "esperado": "histórico por ID; homônimos nunca misturados; nome único migra",
+      "obtido": "hist=true semP01=true renomear=true migração homônimos=[\"\",\"\",\"\"] único=true"
+    },
+    {
+      "id": "T17",
+      "titulo": "Admissão em 23/01/2027 e sexo vazio",
+      "ok": true,
+      "entrada": "admissão 23/01, sexo \"\"",
+      "esperado": "dias 1–22 FORA; perfil \"\"; P02 pendente; nunca vira M",
+      "obtido": "FORA 1–22=true trabalha depois=true perfil=\"\" sexo=\"\" status=pendente P02:pend"
+    },
+    {
+      "id": "T18",
+      "titulo": "Almoço, ausência, funcionário único e setor sem ativos",
+      "ok": true,
+      "entrada": "1 pessoa em setor 7 dias com almoço intercalado; férias 11–15/01; setor só com admitido em março",
+      "esperado": "AUS 11–15; vazio 12:00–13:00; alerta de pessoa única; setor vazio sem erro",
+      "obtido": "AUS=true almoço=[{\"janela\":\"12:00–13:00\",\"dias\":[1,4,6,7,8,9,16,17,19,20,21,22,23,25,27,28,29,30]}] único=true sem admitido futuro=true"
+    },
+    {
+      "id": "T19",
+      "titulo": "Importações e backups inválidos ou maliciosos",
+      "ok": true,
+      "entrada": "JSON com __proto__, XSS, códigos e horários inválidos; backup quebrado; 3500 linhas; ZIP de 11 MB",
+      "esperado": "tudo saneado ou recusado, sem mutação",
+      "obtido": "{\"semPoluicao\":true,\"sexoVazio\":true,\"escalaVazia\":true,\"horaVazia\":true,\"intervaloLimitado\":true,\"ausLimitada\":true,\"codigoRejeitado\":true,\"mesInvalidoIgnorado\":true,\"setorLimpo\":true,\"maxFolga\":true,\"consecutivosTravados\":true,\"turnoLimpo\":true} naoMuda=true import=true zip=true"
+    },
+    {
+      "id": "T21u",
+      "titulo": "Multiempresa: dados separados e migração da chave antiga intacta (localStorage simulado)",
+      "ok": true,
+      "entrada": "chave v1 + 2 empresas",
+      "esperado": "migra sem apagar a v1; empresas isoladas",
+      "obtido": "migrou=true isolada=true dois=true v1 intacta=true"
+    },
+    {
+      "id": "T22u",
+      "titulo": "Desatualização e edição manual em rascunho",
+      "ok": true,
+      "entrada": "gerar jan/2027; editar sem motivo; editar com motivo; mudar horário",
+      "esperado": "fresca; recusa sem motivo; registra e reaudita; vira desatualizada e bloqueia edição",
+      "obtido": "fresca=true semMotivo=\"informe o motivo\" edição=\"\" log=true stale=true bloqueia=true"
+    },
+    {
+      "id": "CAL",
+      "titulo": "Cobertura de calendário 2026–2028 (40 pessoas, 8 setores): zero falha legal independente",
+      "ok": true,
+      "entrada": "out/2026–dez/2028 (fev bissexto 2028, viradas de ano, turnos noturnos)",
+      "esperado": "0 falhas",
+      "obtido": "0 falha(s) em 27 meses, 1221 ms"
+    }
+  ]
+}

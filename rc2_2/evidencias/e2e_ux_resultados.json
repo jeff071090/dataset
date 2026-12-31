@@ -1,0 +1,86 @@
+[
+  {
+    "id": "U01",
+    "titulo": "primeiro uso: empresa → setor → 3 pessoas → proposta, sem ler manual (8 cliques, 0.5 s automatizado)",
+    "ok": true,
+    "obtido": "linhas=3 primeiro=Visão geral\nUsar demonstração\nPrimeiro acesso\nCrie os setores (dias de funcionamento, mínimo de pessoas e almoço).\nCadas"
+  },
+  {
+    "id": "U03",
+    "titulo": "filtros por setor, semana, nome e visão; operacional esconde sexo, DP mostra",
+    "ok": true,
+    "obtido": "port=8/8 colsSem=7 busca=1 semSexoOp=true dp=true"
+  },
+  {
+    "id": "U03b",
+    "titulo": "clicar no dia mostra quem trabalha/descansa por setor e mínimo exigido",
+    "ok": true,
+    "obtido": "Dia 04/01 por setor\n‹ › Fechar ×\n\nsegunda, 04/01. Projeção da escala: não comprova presença.\n\nCaixa · 8 trabalhando de 1 exigido(s) mínimo atendido\nQuem trabalha\nCíntia Terceira — 07:00–16:00 · interv"
+  },
+  {
+    "id": "U04",
+    "titulo": "admitido em 23/01: descansos ≤ 4 e DP/ficha usam a mesma contagem",
+    "ok": true,
+    "obtido": "{\"escala\":\"12x36\",\"RS\":{\"dias\":31,\"trabalho\":5,\"feriadoTrab\":0,\"dsr\":0,\"folga\":4,\"folgaComp\":0,\"feriadoNaoTrab\":0,\"ausente\":0,\"fora\":22,\"descansos\":4,\"noContrato\":9,\"horasNormais\":60,\"horasDobro\":0,\"domingosFolga\":1,\"domingosTrab\":1,\"maxDomSeq\":1,\"maxDiasSeq\":1},\"fichaTemFora\":true,\"dpDSR\":\"0\",\"dpFolgas\":\"4\"}"
+  },
+  {
+    "id": "U10",
+    "titulo": "A4 retrato/paisagem e A3: páginas do PDF = páginas montadas; cabeçalho, competência, paginação e legenda em todas; nada estoura; fonte ≥ 10pt",
+    "ok": true,
+    "obtido": "[{\"a\":\"mural_empresa_a4p.pdf\",\"n\":8,\"pdf\":8,\"of\":0,\"cab\":true,\"leg\":true,\"f\":13.3333,\"cort\":0},{\"a\":\"mural_empresa_a4p_pb.pdf\",\"n\":8,\"pdf\":8,\"of\":0,\"cab\":true,\"leg\":true,\"f\":13.3333,\"cort\":0},{\"a\":\"mural_empresa_a4l.pdf\",\"n\":5,\"pdf\":5,\"of\":0,\"cab\":true,\"leg\":true,\"f\":13.3333,\"cort\":0},{\"a\":\"mural_empresa_a3l.pdf\",\"n\":4,\"pdf\":4,\"of\":0,\"cab\":true,\"leg\":true,\"f\":13.3333,\"cort\":0},{\"a\":\"mural_setor_a4p.pdf\",\"n\":6,\"pdf\":6,\"of\":0,\"cab\":true,\"leg\":true,\"f\":13.3333,\"cort\":0},{\"a\":\"semanal_a4l.pdf\",\"n\":15,\"pdf\":15,\"of\":0,\"cab\":true,\"leg\":true,\"f\":13.3333,\"cort\":0},{\"a\":\"individual_a4p.pdf\",\"n\":29,\"pdf\""
+  },
+  {
+    "id": "U11",
+    "titulo": "murais/semanal/individual/diária sem sexo, matrícula e achados; DP com achados; RASCUNHO em todas as páginas",
+    "ok": true,
+    "obtido": "[\"mural_empresa_a4p.pdf:sens=false:rasc=true\",\"mural_empresa_a4p_pb.pdf:sens=false:rasc=true\",\"mural_empresa_a4l.pdf:sens=false:rasc=true\",\"mural_empresa_a3l.pdf:sens=false:rasc=true\",\"mural_setor_a4p.pdf:sens=false:rasc=true\",\"semanal_a4l.pdf:sens=false:rasc=true\",\"individual_a4p.pdf:sens=false:rasc=true\",\"diaria_a4p.pdf:sens=false:rasc=true\",\"dp_a4p.pdf:sens=true:rasc=true\"]"
+  },
+  {
+    "id": "U11b",
+    "titulo": "legenda do mural traz plantão 12x36 e turno noturno",
+    "ok": true,
+    "obtido": "{\"plantao\":true,\"turnoNoite\":true}"
+  },
+  {
+    "id": "U12",
+    "titulo": "relatório DP concilia descansos com a grade; revisão identificada; XLSX marcado como rascunho",
+    "ok": true,
+    "obtido": "{\"tot\":306,\"soma\":306,\"rev\":true} xlsx=Escala_CLT_2027-01_RASCUNHO_NTW.xlsx"
+  },
+  {
+    "id": "U17",
+    "titulo": "histórico lista as revisões do mês; \"Marcar como revisada\" bloqueado com motivo enquanto houver pendência",
+    "ok": true,
+    "obtido": "{\"bloqueio\":\"pendência R14 (Comércio em feriado) — 15 ocorrência(s); pendência P03 (Escala contratual não confirmada) — 3 ocorrência(s); pendência P01 (Histórico do mês anterior) — 25 ocorrência(s); pendência P09 (Instituição da 12x36) — 8 ocorrência(s); pendência geral P07: Enquadramento sindical não informado. Cadastre a CCT/ACT em Regras/CCT ou registre que não há instrumento aplicável.; setor \\\"Caixa\\\": combinação inviável com as regras atuais; setor \\\"Reposição e Recebimento de Mercadorias Perecíveis\\\": combinação inviável com as regras atuais; 297 conflito(s) de regra interna (folgas sim"
+  },
+  {
+    "id": "U14",
+    "titulo": "teclado: setas movem o foco na grade, Enter abre o dia, Esc fecha e devolve o foco; contraste AA (≥ 4,5) nos textos e ações",
+    "ok": true,
+    "obtido": "foco=2 abriu=1 noPainel=true voltou=2 piores=[{\"s\":\"button.bt.linha2\",\"cr\":5.26,\"t\":\"Exportar .xlsx\"},{\"s\":\"button.bt.linha2\",\"cr\":5.26,\"t\":\".xlsx pseudonimizado\"},{\"s\":\"button.bt.linha2\",\"cr\":5.26,\"t\":\"Imprimir…\"},{\"s\":\"button.bt.linha2\",\"cr\":5.26,\"t\":\"Marcar como revisada\"},{\"s\":\"button.bt.linha2\",\"cr\":5.26,\"t\":\"Fechar ×\"},{\"s\":\"nav button\",\"cr\":5.26,\"t\":\"Escala\"}]"
+  },
+  {
+    "id": "U13",
+    "titulo": "sem rolagem horizontal global e com \"Gerar\" acessível em 1366×768, 1920×1080, 360×800, 390px, zoom 125% e 200%",
+    "ok": true,
+    "obtido": "1366x768 ✓ | 1920x1080 ✓ | 360x800 ✓ | 390x844 ✓ | 1366_zoom125 ✓ | 1366_zoom200 ✓"
+  },
+  {
+    "id": "U16",
+    "titulo": "carga 5/20/80/150: UI responde durante a geração (worker), progresso visível, cancelamento mantém a escala anterior, 0 violação",
+    "ok": true,
+    "obtido": "[{\"n\":5,\"ms\":80,\"respostaUIms\":1,\"overlay\":true,\"violacoes\":0},{\"n\":20,\"ms\":125,\"respostaUIms\":0,\"overlay\":true,\"violacoes\":0},{\"n\":80,\"ms\":393,\"respostaUIms\":0,\"overlay\":true,\"violacoes\":0},{\"n\":150,\"ms\":617,\"respostaUIms\":1,\"overlay\":true,\"violacoes\":0}] cancelar=true antes=4|150 depois=4|150|12"
+  },
+  {
+    "id": "U11c",
+    "titulo": "demonstração é empresa separada, com fixture marcada e sem misturar dados",
+    "ok": true,
+    "obtido": "{\"nome\":\"Demonstração (fictícia)\",\"demo\":true,\"instr\":2,\"setores\":3}"
+  },
+  {
+    "id": "U-rede",
+    "titulo": "nenhuma requisição externa e nenhum erro de script",
+    "ok": true,
+    "obtido": "externas=0 erros="
+  }
+]

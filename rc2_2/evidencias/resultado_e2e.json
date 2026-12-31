@@ -1,0 +1,84 @@
+{
+  "quando": "2026-12-31T01:34:17.027Z",
+  "navegador": "Chromium headless (Playwright) em Linux",
+  "resultados": [
+    {
+      "id": "T20a",
+      "titulo": "abre via file:// sem rede, sem erro de script",
+      "ok": true,
+      "obtido": ""
+    },
+    {
+      "id": "T20b",
+      "titulo": "gera jan/2027 e mostra status (nunca \"conforme\")",
+      "ok": true,
+      "obtido": "Pendente de informação"
+    },
+    {
+      "id": "T22a",
+      "titulo": "edição manual exige motivo, registra e reaudita",
+      "ok": true,
+      "obtido": "Pendente de informaçãoRASCUNHOEDITADA À MÃO (1)\n0 violação(ões) · 18 pendência(s) · 0 conflito(s) operacional(is) · 1 alerta(s) · 0 de 7 pessoa(s) sem achados\nEdições manuais: Ana Paula Silva dia 5 M→AUS (atestado médico (teste))."
+    },
+    {
+      "id": "T20c",
+      "titulo": "relatório para impressão é montado",
+      "ok": true,
+      "obtido": "{\"n\":1,\"tam\":99439}"
+    },
+    {
+      "id": "T20d",
+      "titulo": "exporta .xlsx marcado com o estado da revisão (RASCUNHO) e versão pseudonimizada de uso restrito sem nenhum nome",
+      "ok": true,
+      "obtido": "Escala_CLT_2027-01_RASCUNHO_NTW.xlsx / Escala_pseudonimizada_uso_restrito_2027-01_RASCUNHO.xlsx vazou=[]"
+    },
+    {
+      "id": "T20e",
+      "titulo": "importa planilha .xlsx preenchida, com prévia e confirmação (OK = substituir); sexo vazio fica vazio; admissão e férias lidas",
+      "ok": true,
+      "obtido": "7 → 2 [\"Zeca Importado|M|5x2r|||true\",\"Yara Importada|||2027-01-23|05/02/2027-14/02/2027 férias|true\"] confirm:2 pessoa(s) lida(s) de \"equipe_ficticia_preenchida.xlsx\".\n\nAvisos (1):\n- linha 3 | confirm:Substituir os 7 funcionário(s) que já estão na lista?\n\nOK = substituir · Cancela"
+    },
+    {
+      "id": "T20f",
+      "titulo": "backup, começar do zero, restaurar e recarregar sem perda",
+      "ok": true,
+      "obtido": "2 / 0 / 2 / 2"
+    },
+    {
+      "id": "T19e",
+      "titulo": "backup malicioso no navegador: texto escapado, sem poluição de protótipo",
+      "ok": true,
+      "obtido": "{\"img\":0,\"nome\":\"<img src=x onerror=alert(666)>\"} alertas=confirm:Substituir os dados da empresa \"Empresa 1\" pelo backup (1 pessoa(s), 1 mês(es))?"
+    },
+    {
+      "id": "T21",
+      "titulo": "empresas isoladas no mesmo navegador (criar, trocar, recarregar)",
+      "ok": true,
+      "obtido": "{\"nNova\":0,\"nFaz\":9,\"nVolta\":2,\"opcoes\":[\"Empresa 1\",\"Empresa Dois (teste)\"],\"nPosReload\":{\"n\":2,\"emp\":\"Empresa 1\"}}"
+    },
+    {
+      "id": "T22b",
+      "titulo": "mudança depois de gerar marca a escala como desatualizada",
+      "ok": true,
+      "obtido": "Desatualizada — gere de novoDESATUALIZADARASCUNHO\n0 violação(ões) · 3 pendência(s) · 0 conflito(s) operacional(is) · 2 alerta(s) · 1 de 2 pessoa(s) sem achados\nA equipe, um setor, um parâmetro, um fer"
+    },
+    {
+      "id": "T20g",
+      "titulo": "constantes legais travadas fora do modo simulação",
+      "ok": true,
+      "obtido": "disabled=true"
+    },
+    {
+      "id": "T20h",
+      "titulo": "nenhuma requisição externa durante todo o teste",
+      "ok": true,
+      "obtido": ""
+    },
+    {
+      "id": "T20i",
+      "titulo": "nenhum erro de script durante todo o teste",
+      "ok": true,
+      "obtido": ""
+    }
+  ]
+}
