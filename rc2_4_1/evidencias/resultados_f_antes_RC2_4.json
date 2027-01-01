@@ -1,0 +1,70 @@
+{
+  "quando": "2027-01-01T10:58:30.241Z",
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "raiz": "../rc2_4",
+  "resultados": [
+    {
+      "id": "F01",
+      "titulo": "Homônimos sem matrícula no lote (com uma pessoa já cadastrada): bloqueio, prévia mostra, NADA muda",
+      "ok": false,
+      "esperado": "",
+      "obtido": "EXCEÇÃO: c.textoPreviaImportacao is not a function"
+    },
+    {
+      "id": "F01b",
+      "titulo": "Dois homônimos com matrículas diferentes entram como pessoas distintas; homônimo já duplicado no cadastro é detectado e bloqueia linha sem matrícula",
+      "ok": false,
+      "esperado": "",
+      "obtido": "EXCEÇÃO: d.duplicatasEquipe is not a function"
+    },
+    {
+      "id": "F02",
+      "titulo": "Pessoa sem matrícula recebe matrícula pela planilha: conflito; sem decisão nada muda; \"mesma\" mantém id e histórico; \"nova\" cria outro vínculo",
+      "ok": false,
+      "esperado": "",
+      "obtido": "EXCEÇÃO: Cannot read properties of undefined (reading '0')"
+    },
+    {
+      "id": "F03",
+      "titulo": "Matrícula reaproveitada após desligamento: conflito de vínculo; \"nova\" cria id novo e NÃO toca o vínculo antigo nem a revisão dele; volta de ex-funcionário também é vínculo novo",
+      "ok": false,
+      "esperado": "",
+      "obtido": "EXCEÇÃO: Cannot read properties of undefined (reading '0')"
+    },
+    {
+      "id": "F03b",
+      "titulo": "Admissão diferente na mesma matrícula ativa também exige decisão; mudança legítima de nome só com decisão",
+      "ok": false,
+      "esperado": "",
+      "obtido": "EXCEÇÃO: Cannot read properties of undefined (reading '0')"
+    },
+    {
+      "id": "F03c",
+      "titulo": "Planilha parcial e campos: coluna ausente não mexe; valor inválido NÃO limpa; campo crítico em branco exige decisão; zeros à esquerda preservados",
+      "ok": false,
+      "esperado": "parcial só muda setor; 25:00 e 99h não limpam; admissão em branco exige decisão; manter/limpar conforme decisão; 00123 preservado",
+      "obtido": "parcial=true invalidoNaoLimpa=false exige=false manter=false limpar=true"
+    },
+    {
+      "id": "F03d",
+      "titulo": "Falta de espaço durante a importação: nada muda; sucesso persiste e reabre com os mesmos ids; substituir preserva o id de quem é a mesma pessoa",
+      "ok": true,
+      "esperado": "sem espaço: erro e nada muda; com espaço: 2 pessoas, a existente com o mesmo id, reabre igual",
+      "obtido": "semEspaco=true (não foi possível guardar no navegador (armazenamen) depois=true"
+    },
+    {
+      "id": "F04",
+      "titulo": "Espaço e backup: uso soma TODAS as empresas; remover mês não apaga revisão; backup verificável detecta alteração; restauração confere a soma",
+      "ok": false,
+      "esperado": "",
+      "obtido": "EXCEÇÃO: c.verificarBackupTexto is not a function"
+    },
+    {
+      "id": "F05",
+      "titulo": "CCT (item 4 do parecer): vigência começando e terminando no meio do mês = \"parcial\" (sem aplicação silenciosa); fora dela = vencida; sem instrumento = não informada; \"sem CCT\" do DP = só regras legais",
+      "ok": true,
+      "esperado": "sem nada = nao_informada; 15/01–15/03: jan parcial (P07), fev vigente, mar parcial, abr vencida; sem CCT confirmado = sem_instrumento",
+      "obtido": "{\"vazio\":\"nao_informada\",\"jan\":\"parcial\",\"fev\":\"vigente\",\"mar\":\"parcial\",\"abr\":\"vencida\",\"semCCT\":\"sem_instrumento\"} P07jan=true"
+    }
+  ]
+}

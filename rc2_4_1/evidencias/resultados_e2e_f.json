@@ -1,0 +1,76 @@
+{
+  "quando": "2027-01-01T10:57:43.974Z",
+  "ambiente": "Chromium chromium headless (Playwright), Linux — NÃO é Windows",
+  "dialogos": [
+    "alert: Importação de \"lista colada\" RECUSADA — há linhas que não dá para identificar com seguranç → true",
+    "confirm: Prévia de \"equipe_ficticia.csv\": → true",
+    "prompt: Conflito 1 de 1 — linha 2 → null",
+    "confirm: Prévia de \"equipe_ficticia.csv\": → true",
+    "prompt: Conflito 1 de 1 — linha 2 → \"X\"",
+    "prompt: Conflito 1 de 1 — linha 2 → \"M\"",
+    "confirm: Substituir a lista atual de 1 funcionário(s)? → false",
+    "confirm: Baixar um backup da empresa ANTES de importar? (recomendado) → false",
+    "confirm: Prévia de \"lista colada\": → true",
+    "prompt: Conflito 1 de 1 — linha 2 → \"M\"",
+    "prompt: Conflito 1 de 1 — linha 2 → \"N\"",
+    "confirm: Substituir a lista atual de 1 funcionário(s)? → false",
+    "confirm: Baixar um backup da empresa ANTES de importar? (recomendado) → false",
+    "alert: Relatório da última importação: → true"
+  ],
+  "resultados": [
+    {
+      "id": "F-E01",
+      "titulo": "Colar lista com dois homônimos sem matrícula: importação RECUSADA pela prévia, equipe intacta",
+      "ok": true,
+      "obtido": "alert: Importação de \"lista colada\" RECUSADA — há linhas que não dá para identificar com seguranç → true | [{\"id\":\"p_4d4b939c2410f739\",\"nome\":\"Ana Silva\",\"matricula\":\"\",\"admissao\":\"2026-01-01\",\"desligamento\":\"\"}]"
+    },
+    {
+      "id": "F-E02",
+      "titulo": "Arquivo CSV com matrícula nova para pessoa sem matrícula: cancelar a decisão não altera nada",
+      "ok": true,
+      "obtido": "[{\"id\":\"p_4d4b939c2410f739\",\"nome\":\"Ana Silva\",\"matricula\":\"\",\"admissao\":\"2026-01-01\",\"desligamento\":\"\"}] | confirm: Prévia de \"equipe_ficticia.csv\": → true || prompt: Conflito 1 de 1 — linha 2 → null"
+    },
+    {
+      "id": "F-E03",
+      "titulo": "Decisão \"M\" (mesma pessoa) vincula a matrícula 123 ao cadastro existente mantendo o id; resposta inválida pede de novo",
+      "ok": true,
+      "obtido": "[{\"id\":\"p_4d4b939c2410f739\",\"nome\":\"Ana Silva\",\"matricula\":\"123\",\"admissao\":\"2026-01-01\",\"desligamento\":\"\"}] | confirm: Prévia de \"equipe_ficticia.csv\": → true || prompt: Conflito 1 de 1 — linha 2 → \"X\" || prompt: Conflito 1 de 1 — linha 2 → \"M\" || confirm: Substituir a lista atual de 1 funcionário(s)? → false || confirm: Baixar um backup da empresa ANTES de importar? (recomendado) → false"
+    },
+    {
+      "id": "F-E04",
+      "titulo": "Fechar e reabrir: a vinculação persistiu com o mesmo id e a matrícula 123",
+      "ok": true,
+      "obtido": "[{\"id\":\"p_4d4b939c2410f739\",\"nome\":\"Ana Silva\",\"matricula\":\"123\",\"admissao\":\"2026-01-01\",\"desligamento\":\"\"}]"
+    },
+    {
+      "id": "F-E05",
+      "titulo": "Matrícula reaproveitada após desligamento: \"M\" recusado, \"N\" cria vínculo novo; o antigo (nome, admissão, desligamento) fica intacto",
+      "ok": true,
+      "obtido": "[{\"id\":\"p_4d4b939c2410f739\",\"nome\":\"Ana Silva\",\"matricula\":\"123\",\"admissao\":\"2026-01-01\",\"desligamento\":\"2026-12-31\"},{\"id\":\"p_4571ac542f3cd9e7\",\"nome\":\"Maria Lopes\",\"matricula\":\"123\",\"admissao\":\"2027-01-01\",\"desligamento\":\"\"}]"
+    },
+    {
+      "id": "F-E06",
+      "titulo": "Botão \"Relatório da última importação\" mostra as linhas aplicadas",
+      "ok": true,
+      "obtido": "alert: Relatório da última importação: → true"
+    },
+    {
+      "id": "F-E07",
+      "titulo": "Verificar backup: íntegro = VERIFICADO; alterado = PROBLEMA (soma não confere); nada alterado",
+      "ok": true,
+      "obtido": "Backup VERIFICADO: empresa \"Empresa F fictícia\", versão RC 2.4.1, salvo em 2027-01-01T10:57:42.429Z: 2 pessoa(s), 0 mês( || Backup com PROBLEMA: soma de verificação NÃO confere: o arquivo foi alterado ou corrompido depois de salvo. Salve um backup novo. Nada foi alterado."
+    },
+    {
+      "id": "F-G08",
+      "titulo": "1366×768 a 150% (911×512 CSS): aviso não intercepta clique (pointer-events:none); a última aba (\"Como usar\") abre; sem rolagem horizontal da página",
+      "ok": true,
+      "obtido": "{\"g\":{\"pe\":\"none\"},\"aba\":\"ajuda\",\"larg\":{\"doc\":911,\"vw\":911}}"
+    },
+    {
+      "id": "F-REDE",
+      "titulo": "Nenhuma requisição externa e nenhum erro de página",
+      "ok": true,
+      "obtido": "{\"EXTERNAS\":[],\"ERROS\":[]}"
+    }
+  ]
+}

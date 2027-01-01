@@ -1,0 +1,39 @@
+{
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "medicoes": [
+    {
+      "pessoas": 30,
+      "competencias": 12,
+      "revisadas": 12,
+      "primeiroMotivoNaoRevisada": "",
+      "bytes": 1339074,
+      "caracteres": 1336570,
+      "cabeEm5MiChars": true,
+      "segundos": 2,
+      "reabre": true
+    },
+    {
+      "pessoas": 100,
+      "competencias": 12,
+      "revisadas": 12,
+      "primeiroMotivoNaoRevisada": "",
+      "bytes": 4397338,
+      "caracteres": 4389350,
+      "cabeEm5MiChars": true,
+      "segundos": 6.8,
+      "reabre": true
+    },
+    {
+      "pessoas": 150,
+      "competencias": 12,
+      "revisadas": 12,
+      "primeiroMotivoNaoRevisada": "",
+      "bytes": 6583608,
+      "caracteres": 6571821,
+      "cabeEm5MiChars": false,
+      "segundos": 9.1,
+      "reabre": true
+    }
+  ],
+  "nota": "localStorage típico do Chrome/Edge: ~5 Mi caracteres por origem. Medição de unidade; a capacidade no Windows 11 precisa ser confirmada (H10)."
+}

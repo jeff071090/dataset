@@ -1,0 +1,70 @@
+{
+  "quando": "2027-01-01T10:56:36.609Z",
+  "ambiente": "Node v22.24.0 (VM, sem navegador)",
+  "raiz": "RC 2.4",
+  "resultados": [
+    {
+      "id": "F01",
+      "titulo": "Homônimos sem matrícula no lote (com uma pessoa já cadastrada): bloqueio, prévia mostra, NADA muda",
+      "ok": true,
+      "esperado": "2 bloqueios; 0 aplicadas (acrescentar e substituir); 1 pessoa com o mesmo id; prévia lista o bloqueio",
+      "obtido": "bloqueios=2 aplicadas=0/0 equipe=1 mesmoId=true"
+    },
+    {
+      "id": "F01b",
+      "titulo": "Dois homônimos com matrículas diferentes entram como pessoas distintas; homônimo já duplicado no cadastro é detectado e bloqueia linha sem matrícula",
+      "ok": true,
+      "esperado": "2 pessoas distintas (001/002); cadastro duplicado detectado; linha sem matrícula bloqueada",
+      "obtido": "distintas=true duplicatas=1 bloqueios=1"
+    },
+    {
+      "id": "F02",
+      "titulo": "Pessoa sem matrícula recebe matrícula pela planilha: conflito; sem decisão nada muda; \"mesma\" mantém id e histórico; \"nova\" cria outro vínculo",
+      "ok": true,
+      "esperado": "conflito vincular; nada sem decisão; mesma = 1 pessoa, mesmo id, matrícula 123; nova = 2 pessoas, original intacta",
+      "obtido": "tipo=vincular semDecisao=true mesma=true nova=true"
+    },
+    {
+      "id": "F03",
+      "titulo": "Matrícula reaproveitada após desligamento: conflito de vínculo; \"nova\" cria id novo e NÃO toca o vínculo antigo nem a revisão dele; volta de ex-funcionário também é vínculo novo",
+      "ok": true,
+      "esperado": "conflito vinculo; nada sem decisão; nova: antigo e revisão intactos, id novo; jan/2027 sem herança; volta de ex-funcionário = novo vínculo (sem opção \"mesma\")",
+      "obtido": "tipo=vinculo semDecisao=true nova=true continuidade=true voltaExFuncionario=true"
+    },
+    {
+      "id": "F03b",
+      "titulo": "Admissão diferente na mesma matrícula ativa também exige decisão; mudança legítima de nome só com decisão",
+      "ok": true,
+      "esperado": "vinculo; nome_alterado; nada sem decisão",
+      "obtido": "vinculo / nome_alterado"
+    },
+    {
+      "id": "F03c",
+      "titulo": "Planilha parcial e campos: coluna ausente não mexe; valor inválido NÃO limpa; campo crítico em branco exige decisão; zeros à esquerda preservados",
+      "ok": true,
+      "esperado": "parcial só muda setor; 25:00 e 99h não limpam; admissão em branco exige decisão; manter/limpar conforme decisão; 00123 preservado",
+      "obtido": "parcial=true invalidoNaoLimpa=true exige=true manter=true limpar=true"
+    },
+    {
+      "id": "F03d",
+      "titulo": "Falta de espaço durante a importação: nada muda; sucesso persiste e reabre com os mesmos ids; substituir preserva o id de quem é a mesma pessoa",
+      "ok": true,
+      "esperado": "sem espaço: erro e nada muda; com espaço: 2 pessoas, a existente com o mesmo id, reabre igual",
+      "obtido": "semEspaco=true (não foi possível guardar no navegador (armazenamen) depois=true"
+    },
+    {
+      "id": "F04",
+      "titulo": "Espaço e backup: uso soma TODAS as empresas; remover mês não apaga revisão; backup verificável detecta alteração; restauração confere a soma",
+      "ok": true,
+      "esperado": "uso inclui a outra empresa; revisão intacta ao remover o mês; backup verificado; alterado e truncado recusados; restauração íntegra com 3 revisões; legado aceito como legado; texto do limite honesto",
+      "obtido": "somaTudo=true revIntacta=true liberou=6% verif=true alterado=true recusaRestaurar=true truncado=true restaura=true legado=true"
+    },
+    {
+      "id": "F05",
+      "titulo": "CCT (item 4 do parecer): vigência começando e terminando no meio do mês = \"parcial\" (sem aplicação silenciosa); fora dela = vencida; sem instrumento = não informada; \"sem CCT\" do DP = só regras legais",
+      "ok": true,
+      "esperado": "sem nada = nao_informada; 15/01–15/03: jan parcial (P07), fev vigente, mar parcial, abr vencida; sem CCT confirmado = sem_instrumento",
+      "obtido": "{\"vazio\":\"nao_informada\",\"jan\":\"parcial\",\"fev\":\"vigente\",\"mar\":\"parcial\",\"abr\":\"vencida\",\"semCCT\":\"sem_instrumento\"} P07jan=true"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "quando": "2027-01-01T10:56:36.887Z",
+  "ambiente": "Node v22.24.0 (VM, HTML congelado de cada versão com hash conferido)",
+  "hashes": {
+    "RC 2.3": "d10e207cc2609df42563e95538100187f62a28f0a52f505a182640f6297abc5b",
+    "RC 2.3.1": "5ea47bd7c703a91a09ffe25a6d988229919d1273aafbb6d441f21f1a7c98debf",
+    "RC 2.3.2": "61434b2b59f35d44196ff77fcf779a1f64e6700325bbda2ee6bbecb98d2dd068",
+    "RC 2.4": "139069fbd412a003b8059088fec7c77e1b5d47370000d41ca4021d891d2e5b6e"
+  },
+  "resultados": [
+    {
+      "id": "G06-RC2.3",
+      "titulo": "Backup da RC 2.3 (HTML congelado, hash conferido) abre na RC 2.4.1: mesmas pessoas e IDs, mês guardado, revisão para reconfirmação, gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"sha\":\"d10e207cc260\",\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-RC2.3.1",
+      "titulo": "Backup da RC 2.3.1 (HTML congelado, hash conferido) abre na RC 2.4.1: mesmas pessoas e IDs, mês guardado, revisão para reconfirmação, gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"sha\":\"5ea47bd7c703\",\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-RC2.3.2",
+      "titulo": "Backup da RC 2.3.2 (HTML congelado, hash conferido) abre na RC 2.4.1: mesmas pessoas e IDs, mês guardado, revisão para reconfirmação, gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"sha\":\"61434b2b59f3\",\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-RC2.4",
+      "titulo": "Backup da RC 2.4 (HTML congelado, hash conferido) abre na RC 2.4.1: mesmas pessoas e IDs, mês guardado, revisão para reconfirmação, gera o mês seguinte",
+      "ok": true,
+      "obtido": "{\"sha\":\"139069fbd412\",\"revisouNaOrigem\":\"bloqueada\",\"aceitou\":true,\"ids\":true,\"revImportada\":true,\"hashInvalido\":false,\"fev\":3}"
+    },
+    {
+      "id": "G06-rollback-RC2.4",
+      "titulo": "Rollback: backup da RC 2.4.1 (com soma de verificação) abre na RC 2.4 com as mesmas pessoas/IDs e o mês guardado",
+      "ok": true,
+      "obtido": "{\"aceitou\":true,\"ids\":true,\"mes\":true}"
+    },
+    {
+      "id": "G06-rollback-RC2.3.1",
+      "titulo": "Rollback: backup da RC 2.4.1 (com soma de verificação) abre na RC 2.3.1 com as mesmas pessoas/IDs e o mês guardado",
+      "ok": true,
+      "obtido": "{\"aceitou\":true,\"ids\":true,\"mes\":true}"
+    }
+  ]
+}

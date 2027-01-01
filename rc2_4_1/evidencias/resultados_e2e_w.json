@@ -1,0 +1,49 @@
+{
+  "quando": "2027-01-01T10:57:39.758Z",
+  "ambiente": "Chromium chromium headless (Playwright) em Linux, file://, rede externa bloqueada; NÃO é Chrome/Edge no Windows 11",
+  "externas": 0,
+  "resultados": [
+    {
+      "id": "W-E01",
+      "titulo": "Worker real (blob:) e caminho direto produzem a MESMA escala sobre o mesmo retrato (determinístico, ignorando IDs/horários de geração)",
+      "ok": true,
+      "obtido": "{\"m1\":{\"erro\":\"\",\"id\":\"e_a66647cdb637\"},\"w\":\"inviavel\",\"d\":\"inviavel\",\"iguais\":true,\"tempoMs\":34}"
+    },
+    {
+      "id": "W-E02",
+      "titulo": "Cancelar a geração não grava nada: a escala anterior continua, nenhum mês novo",
+      "ok": true,
+      "obtido": "{\"antes\":3,\"depois\":3,\"abril\":false,\"mesesAntes\":1,\"mesesDepois\":1,\"overlay\":true}"
+    },
+    {
+      "id": "W-E03",
+      "titulo": "Resposta atrasada do Worker real, entregue depois de trocar de empresa, é DESCARTADA (nada gravado em B nem em A)",
+      "ok": true,
+      "obtido": "{\"capturou\":1,\"empresa\":\"Empresa B fictícia\",\"atual\":false,\"maioB\":false,\"maioA\":false}"
+    },
+    {
+      "id": "W-E04",
+      "titulo": "Duas abas da mesma empresa: a aba desatualizada NÃO grava (avisa \"alterada em outra aba\"); o que a outra gravou fica",
+      "ok": true,
+      "obtido": "{\"b\":{\"r\":false,\"status\":\"alterada em outra aba — recarregue\"},\"final\":{\"nome\":\"Nome da aba A\",\"cargo\":\"\"},\"aSegue\":true}"
+    },
+    {
+      "id": "W-E05",
+      "titulo": "Fechar e reabrir o navegador: as duas empresas, equipes e o mês gerado continuam (perfil persistente, file://)",
+      "ok": true,
+      "obtido": "{\"nomes\":[\"Empresa A fictícia\",\"Empresa B fictícia\"],\"aberta\":\"Empresa B fictícia\",\"eqA\":4,\"eqB\":4,\"mesesA\":[\"2027-03\"],\"revA\":[\"2027-03\"]}"
+    },
+    {
+      "id": "W-E06",
+      "titulo": "Armazenamento bloqueado (modo memória): validar CCT é recusado e o estado/backup continuam \"em revisão\"",
+      "ok": true,
+      "obtido": "{\"modo\":true,\"erro\":\"o navegador não permite guardar (modo só desta sessão): a validação do instrumento NÃO foi registrado(a) e nada mudou — abra o arquivo num navegador que permita guardar\",\"status\":\"em_revisao\",\"backup\":\"em_revisao\",\"indicador\":\"\"}"
+    },
+    {
+      "id": "W-E07",
+      "titulo": "Nenhuma requisição de rede externa e nenhum erro de JavaScript em toda a sessão",
+      "ok": true,
+      "obtido": "{\"externas\":[],\"erros\":[]}"
+    }
+  ]
+}

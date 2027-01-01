@@ -1,0 +1,65 @@
+{
+  "quando": "2027-01-01T10:56:55.192Z",
+  "ambiente": "Node v22.24.0 (VM, motor real; sem navegador)",
+  "limiteReferencia": "~5 Mi caracteres por origem (localStorage Chrome/Edge), dividido entre TODAS as empresas do navegador",
+  "medicoes": [
+    {
+      "pessoas": 20,
+      "revisadas": 12,
+      "caracteres": 894865,
+      "segundos": 1.3
+    },
+    {
+      "pessoas": 40,
+      "revisadas": 12,
+      "caracteres": 1769473,
+      "segundos": 2.6
+    },
+    {
+      "pessoas": 150,
+      "revisadas": 12,
+      "caracteres": 6571293,
+      "segundos": 9
+    }
+  ],
+  "duasEmpresas": [
+    {
+      "pessoas": 40,
+      "revisadas": 12,
+      "caracteres": 1773300,
+      "segundos": 2.3
+    },
+    {
+      "pessoas": 40,
+      "revisadas": 12,
+      "caracteres": 1773300,
+      "segundos": 2.4
+    }
+  ],
+  "resultados": [
+    {
+      "id": "G09-20",
+      "titulo": "Medição: 20 pessoas × 12 meses revisados (uma empresa) — PASS = medição executada; ver \"cabe\"",
+      "ok": true,
+      "obtido": "0.89 Mi caracteres (17% de 5 Mi) · 1.3 s · cabe: sim"
+    },
+    {
+      "id": "G09-40",
+      "titulo": "Medição: 40 pessoas × 12 meses revisados (uma empresa) — PASS = medição executada; ver \"cabe\"",
+      "ok": true,
+      "obtido": "1.77 Mi caracteres (34% de 5 Mi) · 2.6 s · cabe: sim"
+    },
+    {
+      "id": "G09-150",
+      "titulo": "Medição: 150 pessoas × 12 meses revisados (uma empresa) — PASS = medição executada; ver \"cabe\"",
+      "ok": true,
+      "obtido": "6.57 Mi caracteres (125% de 5 Mi) · 9 s · cabe: NÃO"
+    },
+    {
+      "id": "G09-2emp",
+      "titulo": "Medição: 2 empresas × 40 pessoas × 12 meses no mesmo navegador — PASS = medição executada; ver \"cabe\"",
+      "ok": true,
+      "obtido": "3.55 Mi caracteres somados (68% de 5 Mi) · cabe: sim"
+    }
+  ]
+}

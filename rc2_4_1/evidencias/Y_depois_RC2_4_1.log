@@ -1,0 +1,9 @@
+Y01 BASE REABERTA EM VM NOVA {"confirm":"","antes":true,"depois":true,"erros":[],"ref":"base_real"}
+Y02 RENOVACAO PERDE VIGENCIA ANTERIOR {"antes":"vigente","limite":6,"validacao":"","statusPai":"validado","depois":"vigente","max":6,"julho":"vigente"}
+Y03 ADITIVO EM REVISAO IGNORADO {"estado":"vigente","status":"pendente","pend":["P07"],"max":0,"confirm":"pendência geral P07: Instrumento em revisão alcança fevereiro/2027 (Termo aditivo CTO-AD 01/02/2027–31/12/2027): ele pode mudar as regras do mês. O DP precisa validá-lo ou declará-lo NÃO aplicável (Regras/CCT, com justificativa). Até lá, só as regras do instrumento vigente são usadas e a escala não pode ser revisada."}
+EXCEÇÃO NA PROVA (linha seguinte do apêndice): Cannot read properties of undefined (reading 'id')
+FIXTURE ADULTERADA {"ok":false,"erros":["assinatura NÃO confere: o arquivo foi alterado ou não foi assinado por esta chave"]}
+Y05 REGISTRO 8H24 FORA DE SETOR {"registroSetor":false,"jornada":"8","base":"","status":"pendente","problemas":[["R08","al"]],"revisao":"pendência geral P07: Parâmetro pedido sem instrumento validado e vigente: jornada de 8h24 (o registro do DP alcança só parte dos setores — portaria; esta versão só aceita a confirmação para a empresa inteira, para não transportar a permissão entre setores) — NÃO aplicado; a escala usa a regra legal."}
+Y06 VALIDAR CCT COM COTA {"retorno":"não foi possível guardar no navegador (armazenamento indisponível ou cheio): a validação do instrumento NÃO foi registrada e nada mudou","status":"em_revisao","erro":"QuotaExceededError"}
+Y07 RESTAURAR COM COTA {"retorno":false,"nome":"Pessoa Teste","erro":""}
+EXCEÇÃO NA PROVA (linha seguinte do apêndice): "undefined" is not valid JSON

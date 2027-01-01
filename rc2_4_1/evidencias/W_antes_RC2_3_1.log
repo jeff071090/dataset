@@ -1,0 +1,22 @@
+### apendice_w_a1.js
+X13 corrigido por ID {"e1":"abrangência não confirmada: o instrumento continua em revisão (só simulação)","e2":"","e3":"","s2":"validado","antiga":"substituido","nova":"validado","principal":true,"recarga":["substituido","validado"]}
+Z01 LEGADO TESTE NAO APLICAVEL/RETIRADO {"antes":1,"nao":"","estadoA":"pendente","pendA":["Instrumento vindo de pacote de TESTE (CTO-1) nesta empresa: não vale aqui e bloqueia a escala final. Pacote de teste só na empresa de demonstração; retire-o ou declare-o não aplicável."],"ret":"","estadoB":"pendente","pendB":["Instrumento vindo de pacote de TESTE (CTO-1) nesta empresa: não vale aqui e bloqueia a escala final. Pacote de teste só na empresa de demonstração; retire-o ou declare-o não aplicável."]}
+Z02 VALIDACAO MODO MEMORIA {"erro":"o navegador não permite guardar (modo só desta sessão): a validação do instrumento não pode ser registrada como definitiva — salve um backup e abra o arquivo num navegador que permita guardar","statusMem":"validado","situacao":"vigente","backupStatus":"validado","restaurou":true,"statusRestaurado":"validado","situacaoRestaurada":"vigente"}
+Y08 UI LIMITE 50 {"criados":49,"erro51":"limite de 50 instrumentos coletivos por empresa atingido: arquive (backup) e remova rascunhos antigos antes de criar outro","naMemoria":50,"gravados":50,"reabre":50}
+Z03 DUAS ABAS MESMA EMPRESA {"salvouSegunda":true,"nomeFinal":"Pessoa Teste","cargoFinal":"Segunda aba"}
+### apendice_w_a2.js
+W01 BASE NAO ENVIADA AO WORKER {"confirmou":"","direto":[],"worker":["P01"],"enviouBase":false,"refDireto":"base_real","refWorker":""}
+W02 DEMO NAO ENVIADA AO WORKER {"direto":"vigente","limiteDireto":6,"worker":"nao_informada","limiteWorker":0,"enviouDemo":false}
+W03 HORARIO INVALIDO DA BASE {"erro":"","confirmada":true,"validacao":[],"sHora":""}
+W04 DUPLICATA POR REIMPORTACAO {"ids":["id_10","p_32f08db8e6ab0d58"],"matriculas":["123","123"],"avisos":[]}
+W04B CORRIGIR NOME PERDE ID {"antes":"id_11","depois":"p_add73e41f4538c0f","mesmaMatricula":"123","avisos":[]}
+W05 SNAPSHOT DIVERGENTE HISTORICO {"rev":"","antes":2,"resta":true,"linhasReabertas":1,"linhasHist":2,"hashInvalido":false,"rec":"","marca":null,"importada":false}
+W06 FOLGA SIMULTANEA FIXA SETOR ABERTO {"max":1,"sat":[{"dia":6,"folgas":["Fixa A","Fixa B"],"trab":["Rodizio A","Rodizio B"],"O01":[]},{"dia":13,"folgas":["Fixa A","Fixa B","Rodizio A"],"trab":["Rodizio B"],"O01":[]},{"dia":20,"folgas":["Fixa A","Fixa B"],"trab":["Rodizio A","Rodizio B"],"O01":[]},{"dia":27,"folgas":["Fixa A","Fixa B","Rodizio A"],"trab":["Rodizio B"],"O01":[]}],"status":"inviavel","problemas":[["Fixa A",[]],["Fixa B",[]],["Rodizio A",[]],["Rodizio B",[]]]}
+W07 REVISOES TRUNCADAS ID {"criada":1000,"gravadas":[999,1000],"reabertas":[999,1]}
+### apendice_w_a3.js
+W08 CONTRATO 36H PERDIDO NA IMPORTACAO {"importou":"","statusImportado":"apto","bloqueio":"","problemasImportados":[],"statusManual":"pendente","problemasManual":["R08","P10"],"avisos":[]}
+W09 DATA INVALIDA ACEITA {"mes13":"2027-13-01","mes0":"2027-00-01","diaInvalido":""}
+W10 CALLBACK ATRASADO GRAVA NA EMPRESA ERRADA {"empresa":"Empresa B","pessoaCadastro":"Pessoa B","pessoaEscala":"Pessoa A","nomeHistorico":"Pessoa A","mes":1,"desatualizada":false}
+W11 DEMO PODE DIVULGAR {"rev":"","div":"","marca":null,"rotulo":"DIVULGADA em 01/02/2027","xls":"Escala_CLT_2027-02_REVISADA_NTW.xlsx","marker":false}
+### apendice_w_a4.js
+{"tipo":"ACT","autoriza":true,"feriado":true,"R14":[{"regra":"R14","grau":"al","txt":"Comércio aberto em feriado (sex 01/01) com autorização no instrumento coletivo validado. Confira a lei municipal e as condições da cláusula.","dias":[1],"lei":"Portaria MTE 1.316/2026"}],"P07":[]}

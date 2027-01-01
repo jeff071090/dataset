@@ -1,0 +1,66 @@
+{
+  "ambiente": "Chromium headless (Playwright), Linux, file://, perfil persistente, rede bloqueada",
+  "data": "2027-01-01T10:57:35.876Z",
+  "resultados": [
+    {
+      "id": "EMP01",
+      "titulo": "Primeiro uso em branco: nenhuma empresa preenchida, sem equipe/setores/CCT/meses; sem botões que jogam exemplo na empresa; Resumo pede o cadastro",
+      "ok": true,
+      "obtido": "{\"nome\":\"\",\"opc\":[\"(empresa sem nome)\"],\"eq\":0,\"set\":0,\"inst\":0,\"meses\":0,\"local\":\"\",\"botoesExemplo\":false,\"card\":true}"
+    },
+    {
+      "id": "EMP02",
+      "titulo": "Planilha modelo: abas Equipe e Setores sem NENHUM valor preenchido (só cabeçalho e caixinhas de opção); exemplos em abas separadas \"EXEMPLO … (não importa)\"",
+      "ok": true,
+      "obtido": "{\"abas\":[\"Equipe\",\"Setores\",\"EXEMPLO equipe (não importa)\",\"EXEMPLO setores (não importa)\",\"Instrucoes\",\"Listas\"],\"valores\":{\"Equipe\":0,\"Setores\":0,\"EXEMPLO equipe (não importa)\":85,\"EXEMPLO setores (não importa)\":20,\"Instrucoes\":36,\"Listas\":54},\"val\":{\"Equipe\":6,\"Setores\":3,\"EXEMPLO equipe (não importa)\":6,\"EXEMPLO setores (não importa)\":3,\"Instrucoes\":0,\"Listas\":0}}"
+    },
+    {
+      "id": "EMP03",
+      "titulo": "Importar a planilha em branco não cria ninguém (nem exemplo); com só o nome preenchido importa 1 pessoa com os padrões (turno Manhã, escala auto)",
+      "ok": true,
+      "obtido": "{\"z3a\":{\"eq\":0,\"set\":0,\"toast\":\"Nenhum funcionário encontrado em \\\"modelo.xlsx\\\". Use a planilha modelo: a coluna Nome é obrigatória. Nada foi alterado.\"},\"z3b\":{\"eq\":[[\"Pessoa Planilha\",\"M\",\"\",\"\"]],\"set\":0}}"
+    },
+    {
+      "id": "EMP04",
+      "titulo": "Cadastrar empresa pelo formulário: CNPJ inválido é recusado sem gravar nada; válido grava nome, CNPJ, cidade/UF, responsável e contato; status \"salvo às\"",
+      "ok": true,
+      "obtido": "{\"inval\":{\"aberto\":true,\"erro\":\"Não salvo: CNPJ inválido (confira os 14 números).\"},\"nomeAposInval\":\"\",\"val\":{\"aberto\":false,\"erro\":\"\"},\"z4\":{\"nome\":\"Mercado Fictício Z\",\"cad\":{\"cnpj\":\"11222333000181\",\"responsavel\":\"Gestor Fictício\",\"contato\":\"gestor@exemplo.invalid\"},\"uf\":\"MT\",\"mun\":\"Município Fictício\",\"salvo\":\"salvo às 10:57\"}}"
+    },
+    {
+      "id": "EMP05",
+      "titulo": "Incluir/excluir funcionário e Salvar; nova empresa abre em branco e separada; nome repetido é recusado",
+      "ok": true,
+      "obtido": "{\"toastSalvar\":\"Tudo salvo neste navegador (Mercado Fictício Z). Para guardar fora dele, use Parâmetros → Salvar backup.\",\"dup\":{\"aberto\":true,\"erro\":\"Não salvo: já existe uma empresa com esse nome.\"},\"b2\":{\"aberto\":false,\"erro\":\"\"},\"z5\":{\"nome\":\"Padaria Fictícia B\",\"eq\":0,\"opc\":[\"Mercado Fictício Z\",\"Padaria Fictícia B\"]}}"
+    },
+    {
+      "id": "EMP06",
+      "titulo": "Fechar e reabrir o navegador: as duas empresas, os dados cadastrais e a equipe (com a inclusão e a exclusão) continuam",
+      "ok": true,
+      "obtido": "{\"ids\":[{\"id\":\"e_92c7f22962dc\",\"nome\":\"Mercado Fictício Z\"},{\"id\":\"e_5ebcc853693f\",\"nome\":\"Padaria Fictícia B\"}],\"z6\":{\"nome\":\"Mercado Fictício Z\",\"cad\":{\"cnpj\":\"11222333000181\",\"responsavel\":\"Gestor Fictício\",\"contato\":\"gestor@exemplo.invalid\"},\"uf\":\"MT\",\"eq\":[\"Pessoa Planilha\",\"Pessoa Três\"]}}"
+    },
+    {
+      "id": "EMP07",
+      "titulo": "Editar os dados da empresa (botão Dados): nome e responsável mudam, CNPJ fica, índice atualizado",
+      "ok": true,
+      "obtido": "{\"nome\":\"Mercado Fictício Z Ltda\",\"resp\":\"Outro Gestor\",\"cnpj\":\"11222333000181\",\"idx\":[\"Mercado Fictício Z Ltda\",\"Padaria Fictícia B\"]}"
+    },
+    {
+      "id": "EMP08",
+      "titulo": "Excluir empresa: nome digitado errado não exclui; falha ao gravar a lista não apaga nada; com o nome certo apaga dados e cópias de recuperação, oferece backup antes e abre a outra empresa intacta",
+      "ok": true,
+      "obtido": "{\"aposErrado\":{\"n\":2,\"nome\":\"Mercado Fictício Z Ltda\"},\"aposCota\":{\"n\":2,\"nome\":\"Mercado Fictício Z Ltda\",\"toast\":\"Empresa NÃO excluída: não foi possível gravar a lista de empresas: NADA foi excluído.\"},\"backup\":\"Escala_CLT_backup_mercado_ficticio_z_ltda_2027-01-01.json\",\"resto\":[],\"z8\":{\"idx\":[\"Padaria Fictícia B\"],\"nome\":\"Padaria Fictícia B\",\"eq\":[\"Pessoa da Padaria\"]}}"
+    },
+    {
+      "id": "EMP09",
+      "titulo": "\"Ver empresa exemplo\" cria empresa SEPARADA com dados fictícios (a real não muda) e ela pode ser excluída",
+      "ok": true,
+      "obtido": "{\"z9\":{\"nome\":\"Empresa exemplo (fictícia)\",\"demo\":true,\"eq\":9,\"idx\":[\"Padaria Fictícia B\",\"Empresa exemplo (fictícia)\"]},\"z9b\":{\"idx\":[\"Padaria Fictícia B\"],\"nome\":\"Padaria Fictícia B\",\"eq\":[\"Pessoa da Padaria\"]}}"
+    },
+    {
+      "id": "EMP10",
+      "titulo": "Excluir a última empresa e reabrir: app volta totalmente em branco (uma empresa sem nome, nada guardado das excluídas); sem erro de script e sem rede",
+      "ok": true,
+      "obtido": "{\"z10\":{\"idx\":[{\"id\":\"e_63f98cb3fe2d\",\"nome\":\"\"}],\"nome\":\"\",\"eq\":0,\"set\":0,\"card\":true,\"chaves\":[\"ntw_escala_clt_rc2::emp::e_63f98cb3fe2d\",\"ntw_escala_clt_rc2::empresas\"]},\"erros\":[],\"externas\":[]}"
+    }
+  ]
+}

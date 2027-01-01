@@ -1,0 +1,190 @@
+{
+  "quando": "2027-01-01T10:56:37.583Z",
+  "ambiente": "Node v22.24.0 (VM, motor real)",
+  "resultados": [
+    {
+      "id": "DP01",
+      "titulo": "Setor com só 2 pessoas (máx. 1 de folga por dia)",
+      "cenario": "Loja aberta todos os dias, 2 pessoas na 5x2 com rodízio, fevereiro/2027.",
+      "esperado": "Nunca as duas de folga no mesmo dia; cada uma com 2 repousos em toda semana (R01) e no máximo 6 dias seguidos (R03).",
+      "obtido": "dias com as duas de folga: nenhum · achados: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP02",
+      "titulo": "Setor com 3 pessoas e mínimo de 2 trabalhando",
+      "cenario": "Caixa aberto todos os dias, mínimo 2 trabalhando, 3 pessoas 5x2 com rodízio, março/2027.",
+      "esperado": "Todo dia com pelo menos 2 trabalhando (O02 sem achado) e todos com 2 repousos por semana.",
+      "obtido": "dias com menos de 2: nenhum · achados: R14:al",
+      "ok": true
+    },
+    {
+      "id": "DP03",
+      "titulo": "Setor impossível: 2 pessoas e mínimo de 2 trabalhando todo dia",
+      "cenario": "Mesmo setor do DP02 com só 2 pessoas.",
+      "esperado": "O app NÃO esconde: aponta falta de cobertura (O02) ou inviabilidade, sem tirar repousos legais.",
+      "obtido": "achados: R14:al · R01: false",
+      "ok": true
+    },
+    {
+      "id": "DP04",
+      "titulo": "Jornadas diferentes no mesmo setor (8h e meio período 6h)",
+      "cenario": "Escritório seg–sex: uma pessoa 08:00–17:00 (1h almoço) e outra meio período 08:00–14:15 (15 min).",
+      "esperado": "Integral com 40h/semana e meio período com 30h/semana; sem achado de horas (R07/R08/P10) nem de intervalo (R10).",
+      "obtido": "horas por dia trabalhado: 8h e 6h · achados de horas/intervalo: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP05",
+      "titulo": "Feriados consecutivos (municipal 20/04 + Tiradentes 21/04/2027)",
+      "cenario": "Supermercado aberto todos os dias; feriado municipal fictício cadastrado e confirmado em 20/04; política: compensar.",
+      "esperado": "Cada feriado trabalhado tem tratamento (compensação ou dobro); nenhum feriado sem tratamento (R13).",
+      "obtido": "20/04 e 21/04 por pessoa: DSR/FER_COMP FER_COMP/DSR FER_COMP/FER_COMP · achados: O01:op, R14:al",
+      "ok": true
+    },
+    {
+      "id": "DP06",
+      "titulo": "Admissão no meio do mês",
+      "cenario": "Pessoa admitida em 15/02/2027 na 5x2 com rodízio.",
+      "esperado": "Dias antes da admissão ficam fora do contrato (não contam trabalho nem repouso); não exige histórico de janeiro (sem P01).",
+      "obtido": "01–14/02: FORA · achados: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP07",
+      "titulo": "Desligamento no meio do mês",
+      "cenario": "Pessoa desligada em 10/02/2027.",
+      "esperado": "Depois do desligamento fica fora do contrato; a escala até o dia 10 continua auditada.",
+      "obtido": "11–28/02: FORA · achados: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP08",
+      "titulo": "Troca de setor na virada do mês",
+      "cenario": "Janeiro na Loja (revisado), fevereiro no Caixa; mesma pessoa (mesmo id).",
+      "esperado": "A continuidade da virada usa o histórico da mesma pessoa: sem P01 e sem estourar 6 dias seguidos (R03) nem a semana que cruza o mês.",
+      "obtido": "setor em fevereiro: Caixa · achados: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP09",
+      "titulo": "Mudança de escala na virada (5x2 fixa → 5x2 com rodízio)",
+      "cenario": "Janeiro 5x2 fixa (revisado), fevereiro 5x2 com rodízio no mesmo setor.",
+      "esperado": "Sem semana com menos de 2 repousos na virada e no máximo 6 dias seguidos contando o fim de janeiro.",
+      "obtido": "1ª semana de fevereiro: DSR DSR M M M M M · achados: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP10",
+      "titulo": "Escala 6x1 em 2027",
+      "cenario": "Pessoa marcada como 6x1 em fevereiro/2027 (EC 141 em vigor).",
+      "esperado": "Violação R15 (a 6x1 não cumpre os 2 repousos semanais a partir de 16/12/2026).",
+      "obtido": "achados: R15:al",
+      "ok": true
+    },
+    {
+      "id": "DP11",
+      "titulo": "Mulher no comércio aos domingos",
+      "cenario": "Supermercado aberto todos os dias, 3 empregadas na 5x2 com rodízio, maio/2027.",
+      "esperado": "Nenhuma com 2 domingos seguidos trabalhados (art. 386 CLT, leitura protetiva) e ao menos 1 domingo de repouso a cada 3 semanas (R05).",
+      "obtido": "pessoas com 2 domingos seguidos trabalhados: 0 · achados: O01:op, R14:al",
+      "ok": true
+    },
+    {
+      "id": "DP12",
+      "titulo": "12x36 instituída",
+      "cenario": "Portaria com 2 porteiros 12x36 (07:00–19:00), instituição registrada pelo DP.",
+      "esperado": "Descanso de 36h entre plantões, inclusive na virada (R16 sem achado); média mensal acima do limite vira alerta R11 (compensar/pagar), nunca supressão silenciosa.",
+      "obtido": "achados: nenhum",
+      "ok": true
+    },
+    {
+      "id": "DP13",
+      "titulo": "12x36 sem instituição registrada",
+      "cenario": "Mesmo caso do DP12 sem registro de acordo individual, CCT ou ACT.",
+      "esperado": "Pendência P09 (instituição da 12x36), bloqueando a revisão.",
+      "obtido": "achados: P09:pend",
+      "ok": true
+    },
+    {
+      "id": "DP14",
+      "titulo": "Sexo não informado",
+      "cenario": "Pessoa sem sexo no cadastro, setor que trabalha aos domingos.",
+      "esperado": "Pendência P02: a regra dominical não é presumida.",
+      "obtido": "achados: P02:pend",
+      "ok": true
+    },
+    {
+      "id": "DP15",
+      "titulo": "Sem escala do mês anterior",
+      "cenario": "Pessoa admitida em 2026, sem nenhuma escala de janeiro/2027 guardada.",
+      "esperado": "Pendência P01: a semana e os domingos que cruzam a virada não são comprovados.",
+      "obtido": "achados: P01:pend",
+      "ok": true
+    },
+    {
+      "id": "DP16",
+      "titulo": "Mês anterior só em rascunho",
+      "cenario": "Janeiro gerado mas não revisado pelo DP.",
+      "esperado": "Pendência P08: a continuidade usa histórico não confirmado.",
+      "obtido": "achados: P08:pend",
+      "ok": true
+    },
+    {
+      "id": "DP17",
+      "titulo": "Horário menor que a jornada da escala",
+      "cenario": "5x2 integral (8h) com horário 07:00–13:00 e pausa de 15 min (5h45).",
+      "esperado": "O app avisa que o horário não corresponde à jornada contratada (não conta 8h); sugere marcar meio período ou corrigir a saída.",
+      "obtido": "horas/dia usadas: 5.75,5.75,5.75,5.75,5.75,0,0,5.75,5.75,5.75,5.75,5.75,0,0,5.75,5.75,5.75,5.75,5.75,0,0,5.75,5.75,5.75,5.75,5.75,0,0 · achados: R08:al",
+      "ok": true
+    },
+    {
+      "id": "DP18",
+      "titulo": "Intervalo de 30 min em jornada de 8h sem CCT",
+      "cenario": "08:00–16:30 com 30 min de almoço, sem instrumento coletivo.",
+      "esperado": "Violação R10 (mínimo 1h; 30 min só com CCT/ACT validada — art. 71 e 611-A, III, CLT).",
+      "obtido": "achados: R10:vi",
+      "ok": true
+    },
+    {
+      "id": "DP19",
+      "titulo": "Mais de 2h extras por dia",
+      "cenario": "5x2 integral de 8h com horário 07:00–19:00 e 1h de almoço (11h).",
+      "esperado": "Violação R08 (máximo 2h além da jornada — art. 59 CLT).",
+      "obtido": "achados: R07:vi, R08:vi",
+      "ok": true
+    },
+    {
+      "id": "DP20",
+      "titulo": "5x2 fixa em setor aberto todos os dias (W06)",
+      "cenario": "Loja aberta todos os dias, 2 pessoas na 5x2 fixa, máximo 1 de folga por dia.",
+      "esperado": "Conflito O01 nos sábados e domingos (as duas descansam juntas), com sugestão de 5x2 com rodízio, fechar o dia ou aceite.",
+      "obtido": "achados: O01:op",
+      "ok": true
+    },
+    {
+      "id": "DP21",
+      "titulo": "Comércio aberto em feriado só com ACT (W12)",
+      "cenario": "Supermercado escala alguém em 01/01/2027 (pago em dobro); há só ACT validado com cláusula de feriados.",
+      "esperado": "Pendência R14: ACT não autoriza comércio em feriado (Lei 10.101/2000, art. 6º-A exige CCT) e pagar em dobro não autoriza abrir.",
+      "obtido": "R14: pend — Comércio escalado em feriado (sex 01/01) sem autorização comprovada (o instrumento principal é Acordo coletivo (ACT): o art. 6º-A da Lei 10.",
+      "ok": true
+    },
+    {
+      "id": "DP22",
+      "titulo": "Comércio em feriado com CCT + lei municipal (W12)",
+      "cenario": "Mesmo caso com CCT validada (cláusula de feriados) e lei municipal fictícia informada.",
+      "esperado": "Deixa de bloquear: R14 vira alerta informativo citando a lei municipal; sem CCT + lei, continua pendente.",
+      "obtido": "CCT sem lei: pend · CCT + lei: al",
+      "ok": true
+    },
+    {
+      "id": "DP23",
+      "titulo": "Exceção do art. 8º da EC 141",
+      "cenario": "Pessoa com nível superior e remuneração de R$ 25.000 (≥ 2,5 × teto do RGPS de R$ 8.475,55).",
+      "esperado": "Pendência P05: caso especial não homologado; o app não dispensa o controle de horas sozinho.",
+      "obtido": "achados: P05:pend",
+      "ok": true
+    }
+  ]
+}

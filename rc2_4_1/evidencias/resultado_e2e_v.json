@@ -1,0 +1,60 @@
+{
+  "ambiente": "Chromium headless (Playwright), Linux, offline",
+  "data": "2027-01-01T10:57:15.244Z",
+  "resultados": [
+    {
+      "id": "V19",
+      "titulo": "roteiro do gerente (empresa → setores → equipe → competência na barra → gerar): busca, selo de estado e motivos visíveis — automatizado; teste com gerente real PENDENTE",
+      "ok": true,
+      "obtido": "busca=3 comp=true barra=Empresa: Comércio Fictício V19 Competência: janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro Escala: Inviável com as reg motivos=5 faixa=Inviável com as regras atuaisRASCUNHO\n0 violação(ões) · 11 pendência(s) · 4 conf"
+    },
+    {
+      "id": "V19b",
+      "titulo": "\"Começar do zero\" fora da tela principal (só em Parâmetros, como ação secundária)",
+      "ok": true,
+      "obtido": "noResumo=false"
+    },
+    {
+      "id": "V15",
+      "titulo": "individual de uma pessoa imprime só ela; XLSX com escopo de setor só traz o setor",
+      "ok": true,
+      "obtido": "{\"n\":1,\"eva\":true,\"outros\":false} arquivo=Escala_CLT_2027-02_Padaria_RASCUNHO_NTW.xlsx"
+    },
+    {
+      "id": "V13",
+      "titulo": "4 horários + plantões diurno/noturno + feriado trabalhado: códigos H01.. sem letra solta, FT com horário, ★ no feriado (P&B incluso)",
+      "ok": true,
+      "obtido": "[{\"p\":\"a3l\",\"pb\":false,\"letra\":0,\"H\":2933,\"ft\":98,\"est\":true},{\"p\":\"a4l\",\"pb\":true,\"letra\":0,\"H\":2933,\"ft\":98,\"est\":true},{\"p\":\"a4p\",\"pb\":true,\"letra\":0,\"H\":2933,\"ft\":98,\"est\":true}]"
+    },
+    {
+      "id": "V14",
+      "titulo": "150 pessoas, A3/A4, nomes longos: separador de setor em toda página, estado no cabeçalho, nada cortado, fonte ≥ 10pt, PDF = páginas montadas, todos presentes",
+      "ok": true,
+      "obtido": "[{\"p\":\"a3l\",\"pb\":false,\"n\":12,\"pdf\":12,\"sep\":true,\"est\":true,\"of\":0,\"cort\":0,\"f\":13.3333,\"todos\":true,\"porPg\":[10,15,15,12,12,15]},{\"p\":\"a4l\",\"pb\":true,\"n\":21,\"pdf\":21,\"sep\":true,\"est\":true,\"of\":0,\"cort\":0,\"f\":13.3333,\"todos\":true,\"porPg\":[4,7,8,8,8,8]},{\"p\":\"a4p\",\"pb\":true,\"n\":24,\"pdf\":24,\"sep\":true,\"est\":true,\"of\":0,\"cort\":0,\"f\":13.3333,\"todos\":true,\"porPg\":[9,14,14,13,9,14]}]"
+    },
+    {
+      "id": "V12",
+      "titulo": "revisada sem marca-d'água e \"ainda não divulgada\"; após registrar a divulgação, cabeçalho e XLSX mostram a data",
+      "ok": true,
+      "obtido": "{\"naoDiv\":true,\"div\":true,\"xlsx\":true}"
+    },
+    {
+      "id": "V17b",
+      "titulo": "navegador com armazenamento cheio: marcar revisada falha com mensagem e a escala continua rascunho",
+      "ok": true,
+      "obtido": "{\"msg\":\"não foi possível guardar no navegador — salve um backup e tente de novo\",\"status\":\"rascunho\",\"antes\":\"rascunho\"}"
+    },
+    {
+      "id": "V-net",
+      "titulo": "nenhuma requisição externa durante o teste",
+      "ok": true,
+      "obtido": "[]"
+    },
+    {
+      "id": "V-js",
+      "titulo": "nenhum erro de script durante o teste",
+      "ok": true,
+      "obtido": "[]"
+    }
+  ]
+}
